@@ -1,55 +1,141 @@
-﻿@using static TheWindCorner.Common.ApplicationConstants;
-@{
-    int currentYear = DateTime.UtcNow.Year;
-    string footerNote = (ReleaseYear == currentYear) ?
-        $"{currentYear}" : $"{ReleaseYear} - {currentYear}";
-
-} 
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"]</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/TheWindCorner.Web.styles.css" asp-append-version="true" />
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>@ViewData["Title"] - TheWindCorner</title>
+  <meta name="description" content="">
+  <meta name="keywords" content="">
+
+  <!-- Favicons -->
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Montserrat:ital,wght@@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Raleway:ital,wght@@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="~/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="~/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="~/assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="~/assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <link href="~/assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+
+  <!-- Main CSS File -->
+  <link href="~/assets/css/main.css" rel="stylesheet">
+
+  <!-- =======================================================
+  * Template Name: Nova
+  * Template URL: https://bootstrapmade.com/nova-bootstrap-business-template/
+  * Updated: Nov 20 2026 with Bootstrap v5.3.9
+  * Author: BootstrapMade.com
+  * License: https://bootstrapmade.com/license/
+  ======================================================== -->
+  <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+  @await RenderSectionAsync("Styles", required: false)
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">TheWindCorner</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                    </ul>
-                    <partial name="_LoginPartial" />
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+<body class="@(ViewData["BodyClass"] ?? "inner-page")">
+<header id="header" class="header d-flex align-items-center fixed-top">
+  <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between gap-3">
+    <a asp-area="" asp-controller="Home" asp-action="Index" class="logo d-flex align-items-center"><h1 class="sitename">TheWindCorner</h1></a>
+    <nav id="navmenu" class="navmenu">
+      <ul>
+        <li class="dropdown"><a asp-area="" asp-controller="Item" asp-action="Index"><span>For Sale</span><i class="bi bi-chevron-down toggle-dropdown"></i></a>
+          <ul>
+            <li><a asp-area="" asp-controller="Item" asp-action="Index" asp-route-category="Windsurf">Windsurf</a></li>
+            <li><a asp-area="" asp-controller="Item" asp-action="Index" asp-route-category="Kitesurf">Kitesurf</a></li>
+            <li><a asp-area="" asp-controller="Item" asp-action="Index" asp-route-category="Wingfoil">Wingfoil</a></li>
+            <li><a asp-area="" asp-controller="Item" asp-action="Index" asp-route-category="Other">Other</a></li>
+          </ul>
+        </li>
+        <li><a asp-area="" asp-controller="WantedItem" asp-action="Index">Wanted</a></li>
+        <li><a asp-area="" asp-controller="Spot" asp-action="Index">Spots</a></li>
+        <li><a asp-area="" asp-controller="Event" asp-action="Index">Events</a></li>
+        <li><a asp-area="" asp-controller="Blog" asp-action="Index">Blog</a></li>
+      </ul>
+      <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+    </nav>
+    <partial name="_LoginPartial" />
+  </div>
+</header>
+<main class="main">@RenderBody()</main>
+  <footer id="footer" class="footer light-background">
+
+    <div class="footer-top">
+      <div class="container">
+        <div class="row gy-4">
+          <div class="col-lg-5 col-md-12 footer-about">
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="logo d-flex align-items-center">
+              <span class="sitename">TheWindCorner</span>
+            </a>
+            <p>A community for windsurfing, kitesurfing and wingfoiling.</p>
+            
+          </div>
+
+          <div class="col-lg-2 col-6 footer-links">
+            <h4>Useful Links</h4>
+            <ul>
+              <li><a asp-area="" asp-controller="Home" asp-action="Index">Home</a></li>
+              <li><a asp-area="" asp-controller="Home" asp-action="About">About us</a></li>
+              <li><a asp-area="" asp-controller="Home" asp-action="Contact">Contact</a></li>
+              <li><span>Terms of service</span></li>
+              <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy policy</a></li>
+            </ul>
+          </div>
+
+          <div class="col-lg-2 col-6 footer-links">
+            <h4>Explore</h4>
+            <ul>
+              <li><a asp-area="" asp-controller="Item" asp-action="Index">For Sale</a></li>
+              <li><a asp-area="" asp-controller="WantedItem" asp-action="Index">Wanted</a></li>
+              <li><a asp-area="" asp-controller="Spot" asp-action="Index">Spots</a></li>
+              <li><a asp-area="" asp-controller="Event" asp-action="Index">Events</a></li>
+              <li><a asp-area="" asp-controller="Blog" asp-action="Index">Blog</a></li>
+            </ul>
+          </div>
+
+          <div class="col-lg-3 col-md-12 footer-contact text-center text-md-start">
+            <h4>Contact Us</h4>
+            <p>Contact details coming later.</p>
+          </div>
+
+        </div>
+      </div>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; @footerNote TheWindCorner
-        </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+    <div class="container copyright text-center">
+      <p>© <span>Copyright</span> <strong class="px-1 sitename">TheWindCorner</strong> <span>All Rights Reserved</span></p>
+      <div class="credits">
+        <!-- All the links in the footer should remain intact. -->
+        <!-- You can delete the links only if you've purchased the pro version. -->
+        <!-- Licensing information: https://bootstrapmade.com/license/ -->
+        <!-- Purchase the pro version with working PHP/AJAX contact form: [buy-url] -->
+        Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a> & <a href="https://foliopage.com">FolioPage</a>
+      </div>
+    </div>
+
+  </footer>
+
+  <!-- Scroll Top -->
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Preloader -->
+  <div id="preloader"></div>
+
+  <!-- Vendor JS Files -->
+  <script src="~/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="~/assets/vendor/aos/aos.js"></script>
+  <script src="~/assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="~/assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="~/assets/vendor/imagesloaded/imagesloaded.pkgd.min.js"></script>
+  <script src="~/assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+
+  <!-- Main JS File -->
+  <script src="~/assets/js/main.js"></script>
+
+  <script src="~/lib/jquery/dist/jquery.min.js"></script>
+  @await RenderSectionAsync("Scripts", required: false)
 </body>
+
 </html>
