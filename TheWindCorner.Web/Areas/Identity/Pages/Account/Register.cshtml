@@ -34,21 +34,6 @@
             <button id="registerSubmit" type="submit" class="w-100 btn btn-lg auth-submit">Register</button>
         </form>
         <p class="auth-links">Already have an account? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Log in</a></p>
-        @if ((Model.ExternalLogins?.Count ?? 0) > 0)
-        {
-            <hr />
-            <h2 class="h6">Use another service</h2>
-            <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
-                <div>
-                    <p>
-                        @foreach (var provider in Model.ExternalLogins!)
-                        {
-                            <button type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
-                        }
-                    </p>
-                </div>
-            </form>
-        }
     </div>
 </div>
 
