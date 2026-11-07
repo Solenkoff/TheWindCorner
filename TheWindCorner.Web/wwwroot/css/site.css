@@ -1,22 +1,19 @@
-html {
-  font-size: 14px;
+/* TheWindCorner overrides — loaded after Nova main.css. */
+.inner-page .header { --background-color: #17283b; }
+.inner-page .main { padding-top: 85px; }
+.twc-profile { flex: 0 0 auto; }
+.twc-profile-button { border: 0; background: transparent; color: var(--heading-color); font-size: 1.8rem; line-height: 1; padding: .25rem; }
+.twc-profile-button:hover, .twc-profile-button:focus-visible { color: var(--accent-color); }
+.twc-profile-menu { min-width: 230px; max-width: min(320px, 90vw); }
+.twc-avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.twc-avatar-icon { font-size: 2.5rem; line-height: 1; }
+@media (min-width: 1200px) {
+  .navmenu .dropdown .dropdown ul { left: 90%; }
+  .navmenu .dropdown .dropdown:hover > ul, .navmenu .dropdown .dropdown:focus-within > ul { left: 100%; }
+  .navmenu .dropdown:focus-within > ul { opacity: 1; top: 100%; visibility: visible; }
+  .navmenu .dropdown .dropdown:focus-within > ul { top: 0; }
 }
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
-body {
-  margin-bottom: 60px;
+@media (max-width: 1199px) {
+  .header .logo h1 { font-size: clamp(18px, 4vw, 30px); }
+  .header .navmenu { margin-left: auto; }
 }
