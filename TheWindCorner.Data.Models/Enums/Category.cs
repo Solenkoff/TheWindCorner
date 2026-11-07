@@ -3,9 +3,9 @@
     public enum Category
     {
         Unknown = 0,
-        Windsurfing = 1,
-        Kite = 2,
-        Wing = 3,
+        Windsurf = 1,
+        Kitesurf = 2,
+        Wingfoil = 3,
         Other = 4
     }
 }

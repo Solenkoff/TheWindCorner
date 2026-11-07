@@ -35,6 +35,10 @@
 
             public const int LastNameMinLength = 2;
             public const int LastNameMaxLength = 50;
+
+            public const int UserNameMinLength = 3;
+            public const int UserNameMaxLength = 30;
+            public const string UserNameRegex = @"^[a-zA-Z0-9_-]+$";
         }
 
         public static class Spot

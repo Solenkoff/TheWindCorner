@@ -1,0 +1,32 @@
+/* Authentication pages only. Replace the image with your own photograph. */
+.account-page .auth-page {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    padding: 100px 24px 32px;
+    background: linear-gradient(rgba(15, 30, 45, .42), rgba(15, 30, 45, .42)),
+        url('../new-img/16.jpg') center / cover no-repeat;
+}
+.auth-card {
+    grid-column: 2 / 4;
+    justify-self: center;
+    width: min(100%, 440px);
+    padding: clamp(24px, 3vw, 36px);
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .22);
+    color: #2b180d;
+}
+.auth-card h1 { text-align: center; margin-bottom: 24px; font-size: 2rem; }
+.auth-card .auth-submit { background: var(--accent-color); color: #17283b; border: 0; }
+.auth-card .auth-submit:hover, .auth-card .auth-submit:focus-visible { background: #42a5d2; color: #17283b; }
+.auth-card .auth-links { text-align: center; margin-top: 20px; font-size: .9rem; }
+.auth-card .auth-links p { margin-bottom: .5rem; }
+.auth-card .auth-links a { color: #17698e; }
+.auth-card .validation-summary-valid { display: none; }
+@media (max-width: 767.98px) {
+    .account-page .auth-page { grid-template-columns: 1fr; padding: 90px 16px 32px; }
+    .auth-card { grid-column: 1; }
+}

@@ -15,6 +15,10 @@
 
             public const string LastNameMinLengthMessage = "Item Title should be at least 2 characters long!";
             public const string LastNameMaxLengthMessage = "Wanted item comment should not be more than 50 characters long!";
+
+            public const string UserNameRequiredMessage = "Please enter a username!";
+            public const string UserNameLengthMessage = "The username must be between {2} and {1} characters long!";
+            public const string UserNameRegexMessage = "The username can contain only letters, numbers, underscores and hyphens!";
         }
 
         public static class Spot
@@ -25,8 +29,8 @@
             public const string DescriptionMinLengthMessage = "Description should be at least 3 characters long!";
             public const string DescriptionMaxLengthMessage = "Description should not be more than 1000 characters long!";
 
-            public const string LatitudeValidationMessage = "Latitude must be between -90 and 90 degrees.";
-            public const string LongitudeValidationMessage = "Longitude must be between -180 and 180 degrees.";
+            public const string LatitudeValidationMessage = "Latitude must be between -90 and 90 degrees!";
+            public const string LongitudeValidationMessage = "Longitude must be between -180 and 180 degrees!";
         }
 
         public static class Event

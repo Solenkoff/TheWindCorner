@@ -13,14 +13,16 @@ namespace TheWindCorner.Web
     {
         public static void Main(string[] args)
         {
-            var builder = WebApplication.CreateBuilder(args);
+            WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
+            string connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
                                          throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseSqlServer(connectionString));
+            {
+                options.UseSqlServer(connectionString);
+            });
 
             builder.Services.AddScoped(typeof(IRepository<,>), typeof(BaseRepository<,>));
 
@@ -38,7 +40,7 @@ namespace TheWindCorner.Web
             builder.Services.AddControllersWithViews();
             builder.Services.AddRazorPages();
 
-            var app = builder.Build();
+            WebApplication app = builder.Build();
 
 
             AutoMapperConfig
@@ -47,6 +49,7 @@ namespace TheWindCorner.Web
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
+                app.UseDeveloperExceptionPage();
                 app.UseMigrationsEndPoint();
             }
             else
@@ -94,6 +97,8 @@ namespace TheWindCorner.Web
                 builder.Configuration.GetValue<bool>("Identity:SignIn:RequireConfirmedEmail");
             cfg.User.RequireUniqueEmail =
                 builder.Configuration.GetValue<bool>("Identity:User:RequireUniqueEmail");
+            cfg.User.AllowedUserNameCharacters = 
+                builder.Configuration.GetValue<string>("Identity:User:AllowedUserNameCharacters")!;
         }
     }
 }
