@@ -3,7 +3,7 @@
     public enum ItemType
     {
         Unknown = 0,
-        Sale = 1,
+        Sail = 1,
         Board = 2,
         Mast = 3,
         Boom = 4,

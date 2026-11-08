@@ -7,11 +7,12 @@ namespace TheWindCorner.Web
     using TheWindCorner.Data.Repositories;
     using TheWindCorner.Data.Repositories.Interfaces;
     using TheWindCorner.Services.Mapping;
+    using TheWindCorner.Web.Infrastructure.Extensions;
     using TheWindCorner.Web.ViewModels;
 
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -42,6 +43,7 @@ namespace TheWindCorner.Web
 
             WebApplication app = builder.Build();
 
+            await app.SeedDemoDataAsync();
 
             AutoMapperConfig
                 .RegisterMappings(typeof(ErrorViewModel).Assembly);

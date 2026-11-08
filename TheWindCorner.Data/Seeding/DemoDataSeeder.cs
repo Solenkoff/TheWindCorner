@@ -1,0 +1,259 @@
+﻿namespace TheWindCorner.Data.Seeding
+{
+    using Microsoft.AspNetCore.Identity;
+    using Microsoft.EntityFrameworkCore;
+
+    using TheWindCorner.Data.Models.User;
+    using TheWindCorner.Data.Models.Entities;
+    using TheWindCorner.Data.Models.Enums;
+
+    public static class DemoDataSeeder
+    {
+        public static async Task SeedAsync(
+            ApplicationDbContext dbContext,
+            UserManager<ApplicationUser> userManager,
+            string password)
+        {
+            await SeedUsersAsync(userManager, password);
+            await SeedItemsAsync(dbContext, userManager);
+            await SeedImagesAsync(dbContext);
+        }
+
+        public static async Task SeedUsersAsync(
+            UserManager<ApplicationUser> userManager,
+            string password)
+        {
+            await CreateUserAsync(
+                userManager,
+                "demo_windsurfer",
+                "windsurfer@example.com",
+                password);
+
+            await CreateUserAsync(
+                userManager,
+                "demo_kitesurfer",
+                "kitesurfer@example.com",
+                password);
+        }
+
+        private static async Task CreateUserAsync(
+            UserManager<ApplicationUser> userManager,
+            string userName,
+            string email,
+            string password)
+        {
+            if (await userManager.FindByNameAsync(userName) != null)
+            {
+                return;
+            }
+
+            ApplicationUser user = new ApplicationUser
+            {
+                UserName = userName,
+                Email = email,
+                EmailConfirmed = true
+            };
+
+            IdentityResult result =
+                await userManager.CreateAsync(user, password);
+
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    $"Failed to seed user '{userName}': " +
+                    string.Join("; ", result.Errors.Select(e => e.Description)));
+            }
+        }
+
+        public static async Task SeedItemsAsync(
+            ApplicationDbContext dbContext,
+            UserManager<ApplicationUser> userManager)
+        {
+            ApplicationUser windsurfer =
+                await userManager.FindByNameAsync("demo_windsurfer")
+                ?? throw new InvalidOperationException("Demo windsurfer not found.");
+
+            ApplicationUser kitesurfer =
+                await userManager.FindByNameAsync("demo_kitesurfer")
+                ?? throw new InvalidOperationException("Demo kitesurfer not found.");
+
+            IEnumerable<Item> items = GetDemoItems(
+                windsurfer.Id, kitesurfer.Id);
+
+            foreach (Item item in items)
+            {
+                bool exists = await dbContext.Items
+                    .IgnoreQueryFilters()
+                    .AnyAsync(i => i.Id == item.Id);
+
+                if (!exists)
+                {
+                    await dbContext.Items.AddAsync(item);
+                }
+            }
+
+            await dbContext.SaveChangesAsync();
+        }
+
+        public static async Task SeedImagesAsync(
+            ApplicationDbContext dbContext)
+        {
+            for (int i = 1; i <= 15; i++)
+            {
+                Guid itemId = Guid.Parse(
+                    $"10000000-0000-0000-0000-{i:D12}");
+
+                Item? item = await dbContext.Items
+                    .FirstOrDefaultAsync(i => i.Id == itemId);
+
+                if (item == null)
+                {
+                    continue;
+                }
+
+                bool hasImages = await dbContext.Images
+                    .AnyAsync(img =>
+                        img.EntityType == ImageEntityType.Item &&
+                        img.EntityId == itemId);
+
+                if (hasImages)
+                {
+                    continue;
+                }
+
+                Image image = new Image
+                {
+                    EntityType = ImageEntityType.Item,
+                    EntityId = itemId,
+                    Path = $"/images/demo/{item.Category.ToString().ToLowerInvariant()}.jpg",
+                    DisplayOrder = 0
+                };
+
+                await dbContext.Images.AddAsync(image);
+            }
+
+            await dbContext.SaveChangesAsync();
+        }
+
+        private static IEnumerable<Item> GetDemoItems(
+            Guid windsurferId,
+            Guid kitesurferId)
+        {
+            return new List<Item>
+            {
+                // Windsurf
+                CreateItem(1, Category.Windsurf, ItemType.Board,
+                "Fanatic Gecko 120", "Fanatic", "Gecko", "120 L",
+                2022, 850, "Freeride board in good condition.",
+                3, windsurferId),
+
+                CreateItem(3, Category.Windsurf, ItemType.Sail,
+                    "NeilPryde Ryde 6.2", "NeilPryde", "Ryde", "6.2 m²",
+                    2023, 390, "Lightweight freeride sail without repairs.",
+                    5, windsurferId),
+
+                CreateItem(4, Category.Windsurf, ItemType.Mast,
+                    "Duotone Gold 430", "Duotone", "Gold", "430 cm",
+                    2022, 250, "Well-maintained mast with protective bag.",
+                    8, windsurferId),
+
+                CreateItem(5, Category.Windsurf, ItemType.Boom,
+                    "Severne Enigma 180-230", "Severne", "Enigma", "180-230 cm",
+                    2021, 450, "Carbon boom with normal signs of use.",
+                    12, windsurferId),
+                
+                // Kitesurf
+                CreateItem(2, Category.Kitesurf, ItemType.Kite,
+                    "Duotone Evo 9m", "Duotone", "Evo", "9 m²",
+                    2023, 1200, "Versatile freeride kite with minimal use.",
+                    1, kitesurferId),
+
+                CreateItem(6, Category.Kitesurf, ItemType.Kite,
+                    "North Reach 12m", "North", "Reach", "12 m²",
+                    2022, 950, "All-round kite in very good condition.",
+                    4, kitesurferId),
+
+                CreateItem(7, Category.Kitesurf, ItemType.Board,
+                    "Cabrinha Spectrum 136", "Cabrinha", "Spectrum", "136 cm",
+                    2021, 350, "Freeride twin-tip board with straps and fins.",
+                    7, kitesurferId),
+
+                CreateItem(8, Category.Kitesurf, ItemType.Bar,
+                    "North Navigator Bar", "North", "Navigator", null,
+                    2023, 280, "Control bar with lines in good condition.",
+                    10, kitesurferId),
+                
+                // Wingfoil
+                CreateItem(9, Category.Wingfoil, ItemType.Wing,
+                    "F-One Strike 5m", "F-One", "Strike", "5 m²",
+                    2023, 650, "Lightweight wing without repairs.",
+                    2, windsurferId),
+
+                CreateItem(10, Category.Wingfoil, ItemType.Board,
+                    "Duotone Sky Free 105L", "Duotone", "Sky Free", "105 L",
+                    2024, 1100, "Wingfoil board suitable for progressing riders.",
+                    6, kitesurferId),
+
+                CreateItem(11, Category.Wingfoil, ItemType.Foil,
+                    "Axis PNG 1150", "Axis", "PNG", "1150 mm",
+                    2022, 780, "Front foil wing in good condition.",
+                    9, windsurferId),
+
+                CreateItem(12, Category.Wingfoil, ItemType.Wing,
+                    "Ensis Spin 4.6m", "Ensis", "Spin", "4.6 m²",
+                    2022, 420, "Compact wing with normal signs of use.",
+                    14, kitesurferId),
+                
+                // Other
+                CreateItem(13, Category.Other, ItemType.Harness,
+                    "Mystic Warrior Harness", "Mystic", "Warrior", "L",
+                    2022, 150, "Comfortable waist harness in good condition.",
+                    11, kitesurferId),
+
+                CreateItem(14, Category.Other, ItemType.Gearbag,
+                    "ION Gearbag", "ION", null, "165 cm",
+                    null, 90, "Padded equipment bag suitable for travelling.",
+                    15, windsurferId),
+
+                CreateItem(15, Category.Other, ItemType.Other,
+                    "Dakine Roof Rack Pads", "Dakine", null, null,
+                    null, 35, "Pair of roof rack pads for transporting boards.",
+                    18, windsurferId)
+
+            };
+        }
+
+        private static Item CreateItem(
+            int id,
+            Category category,
+            ItemType itemType,
+            string title,
+            string? brand,
+            string? model,
+            string? size,
+            int? year,
+            decimal price,
+            string description,
+            int daysAgo,
+            Guid createdById)
+        {
+            return new Item
+            {
+                Id = Guid.Parse($"10000000-0000-0000-0000-{id:D12}"),
+                Category = category,
+                ItemType = itemType,
+                Title = title,
+                Brand = brand,
+                Model = model,
+                Size = size,
+                Year = year,
+                Price = price,
+                Description = description,
+                DateAdded = DateTime.UtcNow.AddDays(-daysAgo),
+                IsApproved = true,
+                CreatedById = createdById
+            };
+        }
+
+    }
+}
