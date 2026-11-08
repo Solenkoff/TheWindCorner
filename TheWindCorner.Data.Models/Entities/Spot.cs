@@ -9,8 +9,8 @@
     using TheWindCorner.Data.Models.Enums;
     using TheWindCorner.Data.Models.User;
 
-    using static TheWindCorner.Common.EntityValidationConstants.Spot;
-    using static TheWindCorner.Common.EntityValidationMessages.Spot;
+    using static TheWindCorner.Data.Common.EntityValidationConstants.Spot;
+    using static TheWindCorner.Data.Common.EntityValidationMessages.Spot;
 
     [Comment("A location, where one of the wind-sports can be practiced")]
     public class Spot : INotifiableEntity, IDeletableEntity
@@ -33,11 +33,11 @@
         [Comment("A full description of the spot")]
         public string Description { get; set; } = null!;
 
-        [Range(-90, 90, ErrorMessage = LatitudeValidationMessage)]
+        [Range(MinLatitude, MaxLatitude, ErrorMessage = LatitudeValidationMessage)]
         [Comment("The latitude of the spot's location")]
         public double? Latitude { get; set; }
 
-        [Range(-180, 180, ErrorMessage = LongitudeValidationMessage)]
+        [Range(MinLongitude, MaxLongitude, ErrorMessage = LongitudeValidationMessage)]
         [Comment("The longitude of the spot's location")]
         public double? Longitude { get; set; }
 

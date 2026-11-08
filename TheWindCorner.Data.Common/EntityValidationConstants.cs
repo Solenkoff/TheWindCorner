@@ -1,25 +1,36 @@
-﻿namespace TheWindCorner.Common
+﻿namespace TheWindCorner.Data.Common
 {
+    
     public static class EntityValidationConstants
     {
 
         public static class Item
         {
+            public const int TitleMinLength = 5;
             public const int TitleMaxLength = 80;
+
             public const int SizeMaxLength = 20;
+
             public const int BrandMaxLength = 50;
+
             public const int ModelMaxLength = 60;
+
             public const int MinYear = 2000;
+
             public const string PriceMinValue = "1";
             public const string PriceMaxValue = "10000";
+
+            public const int DescriptionMinLength = 10;
             public const int DescriptionMaxLength = 1000;
 
         }
 
         public static class WantedItem
         {
+            public const int TitleMinLength = 5;
             public const int TitleMaxLength = 80;
 
+            public const int DescriptionMinLength = 10;
             public const int DescriptionMaxLength = 1000;
         }
 
@@ -38,6 +49,7 @@
 
             public const int UserNameMinLength = 3;
             public const int UserNameMaxLength = 30;
+
             public const string UserNameRegex = @"^[a-zA-Z0-9_-]+$";
         }
 
@@ -60,7 +72,7 @@
         {
             public const int TitleMinLength = 2;
             public const int TitleMaxLength = 80;
-
+             
             public const int ShortDescriptionMinLength = 10;
             public const int ShortDescriptionMaxLength = 800;
 

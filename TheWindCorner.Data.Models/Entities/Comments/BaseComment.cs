@@ -5,8 +5,8 @@
     using System.ComponentModel.DataAnnotations.Schema;
     using TheWindCorner.Data.Models.Entities.Contracts;
     using TheWindCorner.Data.Models.User;
-    using static TheWindCorner.Common.EntityValidationConstants.Comment;
-    using static TheWindCorner.Common.EntityValidationMessages.Comment;
+    using static TheWindCorner.Data.Common.EntityValidationConstants.Comment;
+    using static TheWindCorner.Data.Common.EntityValidationMessages.Comment;
 
 
     [Comment("The comment on an entity")]
@@ -18,7 +18,7 @@
         public Guid Id { get; set; } = Guid.NewGuid();
 
         [Required]
-        [MaxLength(ContentMaxLength, ErrorMessage = ContentMaxLengthMassage)]
+        [MaxLength(ContentMaxLength, ErrorMessage = ContentMaxLengthMessage)]
         [Comment("The full text of the comment")]
         public string Content { get; set; } = null!;
 

@@ -6,8 +6,8 @@
 
     using TheWindCorner.Data.Models.Enums;
 
-    using static Common.EntityValidationConstants.Image;
-   
+    using static TheWindCorner.Data.Common.EntityValidationConstants.Image;
+
 
     [Comment("Image associated with a listed entity")]
     public class Image

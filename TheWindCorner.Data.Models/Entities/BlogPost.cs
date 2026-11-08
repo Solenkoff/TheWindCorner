@@ -5,8 +5,8 @@
     using System.ComponentModel.DataAnnotations.Schema;
     using TheWindCorner.Data.Models.Entities.Contracts;
     using TheWindCorner.Data.Models.User;
-    using static TheWindCorner.Common.EntityValidationConstants.BlogPost;
-    using static TheWindCorner.Common.EntityValidationMessages.BlogPost;
+    using static TheWindCorner.Data.Common.EntityValidationConstants.BlogPost;
+    using static TheWindCorner.Data.Common.EntityValidationMessages.BlogPost;
 
 
     [Comment("A blog-post posted by the admin")]
@@ -17,17 +17,17 @@
         public Guid Id { get; set; } = Guid.NewGuid();
 
         [Required]
-        [MaxLength(TitleMaxLength, ErrorMessage = TitleMaxLengthMassage)]
+        [MaxLength(TitleMaxLength, ErrorMessage = TitleMaxLengthMessage)]
         [Comment("A short descriptive title for the blog-post")]
         public string Title { get; set; } = null!;
 
         [Required]
-        [MaxLength(ShortTextMaxLength, ErrorMessage = ShortTextMaxLengthMassage)]
+        [MaxLength(ShortTextMaxLength, ErrorMessage = ShortTextMaxLengthMessage)]
         [Comment("A summery of the blog-post")]
         public string ShortText { get; set; } = null!;
 
         [Required]
-        [MaxLength(FullTextMaxLength, ErrorMessage = FullTextMaxLengthMassage)]
+        [MaxLength(FullTextMaxLength, ErrorMessage = FullTextMaxLengthMessage)]
         [Comment("The full text of the blog-post")]
         public string FullText { get; set; } = null!;
 

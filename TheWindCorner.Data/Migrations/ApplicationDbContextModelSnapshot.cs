@@ -194,7 +194,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("CreatedById");
 
-                    b.ToTable("BlogPosts", t =>
+                    b.ToTable("BlogPosts", null, t =>
                         {
                             t.HasComment("A blog-post posted by the admin");
                         });
@@ -239,7 +239,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("EventId");
 
-                    b.ToTable("EventComments", t =>
+                    b.ToTable("EventComments", null, t =>
                         {
                             t.HasComment("The comment on an event");
                         });
@@ -284,7 +284,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("ItemId");
 
-                    b.ToTable("ItemComments", t =>
+                    b.ToTable("ItemComments", null, t =>
                         {
                             t.HasComment("The comment on an item");
                         });
@@ -329,7 +329,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("SpotId");
 
-                    b.ToTable("SpotComments", t =>
+                    b.ToTable("SpotComments", null, t =>
                         {
                             t.HasComment("The comment on a spot");
                         });
@@ -374,7 +374,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("WantedItemId");
 
-                    b.ToTable("WantedItemComments", t =>
+                    b.ToTable("WantedItemComments", null, t =>
                         {
                             t.HasComment("The comment on a wanted item");
                         });
@@ -446,7 +446,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("SpotId");
 
-                    b.ToTable("Events", t =>
+                    b.ToTable("Events", null, t =>
                         {
                             t.HasComment("A wind-sports event posted by the admin");
 
@@ -484,7 +484,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("EntityType", "EntityId", "DisplayOrder");
 
-                    b.ToTable("Images", t =>
+                    b.ToTable("Images", null, t =>
                         {
                             t.HasComment("Image associated with a listed entity");
                         });
@@ -567,7 +567,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("CreatedById");
 
-                    b.ToTable("Items", t =>
+                    b.ToTable("Items", null, t =>
                         {
                             t.HasComment("Item listed for sale");
                         });
@@ -616,7 +616,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("IsRead", "IsHandled");
 
-                    b.ToTable("Notifications", t =>
+                    b.ToTable("Notifications", null, t =>
                         {
                             t.HasComment("Notification to the admin about user's action");
                         });
@@ -669,7 +669,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("CreatedById");
 
-                    b.ToTable("Spots", t =>
+                    b.ToTable("Spots", null, t =>
                         {
                             t.HasComment("A location, where one of the wind-sports can be practiced");
                         });
@@ -723,7 +723,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("CreatedById");
 
-                    b.ToTable("WantedItems", t =>
+                    b.ToTable("WantedItems", null, t =>
                         {
                             t.HasComment("Item that an user is looking for");
                         });

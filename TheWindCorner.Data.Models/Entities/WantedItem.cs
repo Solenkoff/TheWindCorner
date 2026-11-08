@@ -8,7 +8,8 @@
     using TheWindCorner.Data.Models.Enums;
     using TheWindCorner.Data.Models.User;
 
-    using static TheWindCorner.Common.EntityValidationConstants.WantedItem;
+    using static TheWindCorner.Data.Common.EntityValidationConstants.WantedItem;
+    using static TheWindCorner.Data.Common.EntityValidationMessages.WantedItem;
 
     [Comment("Item that an user is looking for")]
     public class WantedItem : INotifiableEntity, IDeletableEntity
@@ -27,12 +28,14 @@
         public Category Category { get; set; }
 
         [Required]
-        [MaxLength(TitleMaxLength)]
+        [MinLength(TitleMinLength, ErrorMessage = TitleMinLengthMessage)]
+        [MaxLength(TitleMaxLength, ErrorMessage = TitleMaxLengthMessage)]
         [Comment("A short descriptive title for the wanted item")]
         public string Title { get; set; } = null!;
 
         [Required]
-        [MaxLength(DescriptionMaxLength)]
+        [MinLength(DescriptionMinLength, ErrorMessage = DescriptionMinLengthMessage)]
+        [MaxLength(DescriptionMaxLength, ErrorMessage = DescriptionMaxLengthMessage)]
         [Comment("A full description of the wanted item")]
         public string Description { get; set; } = null!;
 

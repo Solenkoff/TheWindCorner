@@ -7,8 +7,8 @@
     using TheWindCorner.Data.Models.Entities.Contracts;
     using TheWindCorner.Data.Models.Enums;
     using TheWindCorner.Data.Models.User;
-    using static TheWindCorner.Common.EntityValidationConstants.Event;
-    using static TheWindCorner.Common.EntityValidationMessages.Event;
+    using static TheWindCorner.Data.Common.EntityValidationConstants.Event;
+    using static TheWindCorner.Data.Common.EntityValidationMessages.Event;
 
 
     [Comment("A wind-sports event posted by the admin")]
@@ -19,17 +19,17 @@
         public Guid Id { get; set; } = Guid.NewGuid();
 
         [Required]
-        [MaxLength(TitleMaxLength, ErrorMessage = TitleMaxLengthMassage)]
+        [MaxLength(TitleMaxLength, ErrorMessage = TitleMaxLengthMessage)]
         [Comment("A short descriptive title for the event")]
         public string Title { get; set; } = null!;
 
         [Required]
-        [MaxLength(ShortDescriptionMaxLength, ErrorMessage = ShortDescriptionMaxLengthMassage)]
+        [MaxLength(ShortDescriptionMaxLength, ErrorMessage = ShortDescriptionMaxLengthMessage)]
         [Comment("A short description of the event")]
         public string ShortDescription { get; set; } = null!;
 
         [Required]
-        [MaxLength(FullDescriptionMaxLength, ErrorMessage = FullDescriptionMaxLengthMassage)]
+        [MaxLength(FullDescriptionMaxLength, ErrorMessage = FullDescriptionMaxLengthMessage)]
         [Comment("A full description of the event")]
         public string FullDescription { get; set; } = null!;
 
@@ -42,7 +42,7 @@
         public DateTime End { get; set; }
 
         [Required]
-        [MaxLength(LocationMaxLength, ErrorMessage = LocationMaxLengthMassage)]
+        [MaxLength(LocationMaxLength, ErrorMessage = LocationMaxLengthMessage)]
         [Comment("The location, where the event is to be held")]
         public string Location { get; set; } = null!;
 

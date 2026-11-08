@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TheWindCorner.Common\TheWindCorner.Common.csproj" />
+    <ProjectReference Include="..\TheWindCorner.Data.Common\TheWindCorner.Data.Common.csproj" />
     <ProjectReference Include="..\TheWindCorner.Data.Models\TheWindCorner.Data.Models.csproj" />
     <ProjectReference Include="..\TheWindCorner.Data\TheWindCorner.Data.csproj" />
     <ProjectReference Include="..\TheWindCorner.Services.Mapping\TheWindCorner.Services.Mapping.csproj" />

@@ -7,8 +7,8 @@
     using System.ComponentModel.DataAnnotations.Schema;
     using TheWindCorner.Data.Models.Entities;
     using TheWindCorner.Data.Models.Entities.Contracts;
-    using static TheWindCorner.Common.EntityValidationConstants.User;
-    using static TheWindCorner.Common.EntityValidationMessages.User;
+    using static TheWindCorner.Data.Common.EntityValidationConstants.User;
+    using static TheWindCorner.Data.Common.EntityValidationMessages.User;
 
 
     public class ApplicationUser : IdentityUser<Guid>, IAuditDeletableEntity

@@ -9,10 +9,10 @@
     using TheWindCorner.Data.Models.Entities.Contracts;
     using TheWindCorner.Data.Models.Enums;
     using TheWindCorner.Data.Models.User;
-
-    using static TheWindCorner.Common.EntityValidationConstants.Item;
-    using static TheWindCorner.Common.EntityValidationMessages.Item;
     using TheWindCorner.Data.Models.Entities.Comments;
+
+    using static TheWindCorner.Data.Common.EntityValidationConstants.Item;
+    using static TheWindCorner.Data.Common.EntityValidationMessages.Item;
 
     [Comment("Item listed for sale")]
     public class Item : INotifiableEntity, IDeletableEntity
@@ -34,7 +34,8 @@
         public ItemType ItemType { get; set; }
 
         [Required]
-        [MaxLength(TitleMaxLength)]
+        [MinLength(TitleMinLength, ErrorMessage = TitleMinLengthMessage)]
+        [MaxLength(TitleMaxLength, ErrorMessage = TitleMaxLengthMessage)]
         [Comment("A short descriptive title for the item")]
         public string Title { get; set; } = null!;
 
@@ -50,7 +51,7 @@
         [Comment("The Model Name of the Item")]
         public string? Model { get; set; }
 
-        [RangeUntilCurrentYear(MinYear, ErrorMessage = YearValidationMassage)]
+        [RangeUntilCurrentYear(MinYear, ErrorMessage = YearValidationMessage)]
         [Comment("The Year of the Item's production or collection")]
         public int? Year { get; set; }
 
@@ -60,7 +61,8 @@
         public decimal Price { get; set; }
 
         [Required]
-        [MaxLength(DescriptionMaxLength)]
+        [MinLength(DescriptionMinLength, ErrorMessage = DescriptionMinLengthMessage)]
+        [MaxLength(DescriptionMaxLength, ErrorMessage = DescriptionMaxLengthMessage)]
         [Comment("A full description of the item")]
         public string Description { get; set; } = null!;
 
