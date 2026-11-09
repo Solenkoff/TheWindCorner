@@ -1,4 +1,4 @@
-﻿namespace TheWindCorner.Services.Mapping
+﻿namespace TheWindCorner.Services.AutoMapping
 {
     public interface IMapFrom<T>
     {

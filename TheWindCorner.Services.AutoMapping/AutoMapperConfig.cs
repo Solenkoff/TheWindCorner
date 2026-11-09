@@ -1,4 +1,4 @@
-﻿namespace TheWindCorner.Services.Mapping
+﻿namespace TheWindCorner.Services.AutoMapping
 {
     using System.Reflection;
     using Microsoft.Extensions.Logging.Abstractions;

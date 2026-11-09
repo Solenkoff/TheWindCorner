@@ -16,6 +16,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\TheWindCorner.Data\TheWindCorner.Data.csproj" />
+		<ProjectReference Include="..\TheWindCorner.Services.Core\TheWindCorner.Services.Core.csproj" />
 	</ItemGroup>
 
 </Project>

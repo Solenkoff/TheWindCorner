@@ -5,9 +5,9 @@ namespace TheWindCorner.Web
     using TheWindCorner.Data;
     using TheWindCorner.Data.Repositories;
     using TheWindCorner.Data.Repositories.Interfaces;
-    using TheWindCorner.Services.Mapping;
     using TheWindCorner.Web.Infrastructure.Extensions;
     using TheWindCorner.Web.ViewModels;
+	using TheWindCorner.Services.AutoMapping;
 
     public class Program
     {
@@ -33,6 +33,8 @@ namespace TheWindCorner.Web
 
             builder.Services.ConfigureIdentity(builder.Configuration);
 
+            builder.Services.RegisterApplicationServices();
+
             builder.Services.AddControllersWithViews();
             builder.Services.AddRazorPages();
 
@@ -40,8 +42,7 @@ namespace TheWindCorner.Web
 
             await app.SeedDemoDataAsync();
 
-            AutoMapperConfig
-                .RegisterMappings(typeof(ErrorViewModel).Assembly);
+            AutoMapperConfig.RegisterMappings(typeof(ErrorViewModel).Assembly);
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())

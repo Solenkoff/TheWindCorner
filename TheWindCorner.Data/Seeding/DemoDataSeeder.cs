@@ -125,7 +125,7 @@
                 {
                     EntityType = ImageEntityType.Item,
                     EntityId = itemId,
-                    Path = $"/images/demo/{item.Category.ToString().ToLowerInvariant()}.jpg",
+                    Path = $"/images/demo/{item.Category.ToString().ToLowerInvariant()}.png",
                     DisplayOrder = 0
                 };
 
