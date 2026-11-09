@@ -6,6 +6,8 @@
 
     using TheWindCorner.Data;
     using TheWindCorner.Data.Models.User;
+    using TheWindCorner.Services.Core;
+    using TheWindCorner.Services.Core.Contracts;
 
     public static class ServiceCollectionExtensions
     {
@@ -51,5 +53,15 @@
 
             return services;
         }
+
+        public static IServiceCollection RegisterApplicationServices(
+            this IServiceCollection services)
+        {
+            services.AddScoped<IItemService, ItemService>();
+
+            return services;
+        }
+
+
     }
 }

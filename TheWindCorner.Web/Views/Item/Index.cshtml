@@ -1,0 +1,60 @@
+﻿@model TheWindCorner.Web.ViewModels.Item.ItemCatalogViewModel
+
+@{
+    ViewData["Title"] = "For Sale";
+
+    string catalogTitle = Model.Category switch
+    {
+        "Windsurf" => "Windsurf Gear",
+        "Kitesurf" => "Kitesurf Gear",
+        "Wingfoil" => "Wingfoil Gear",
+        "Other" => "Other Gear",
+        _ => "All Gear"
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/catalog.css"
+          asp-append-version="true" />
+}
+
+<section class="catalog-section">
+    <div class="container">
+
+        <div class="section-title">
+            <h2>@catalogTitle</h2>
+            <p>Find your next piece of equipment.</p>
+        </div>
+
+        @if (Model.Items.Any())
+        {
+            <div class="row row-cols-1 row-cols-sm-2
+                            row-cols-lg-3 row-cols-xl-4 g-4">
+
+                @foreach (var item in Model.Items)
+                {
+                    <div class="col">
+                        <partial name="_ItemCard" model="item" />
+                    </div>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="catalog-empty">
+                <i class="bi bi-search"></i>
+                <h3>No listings found</h3>
+                <p>There are currently no listings to display.</p>
+
+                <a asp-controller="Item"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Browse all gear
+                </a>
+            </div>
+        }
+
+    </div>
+</section>
