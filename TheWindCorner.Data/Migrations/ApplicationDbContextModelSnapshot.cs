@@ -194,7 +194,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("CreatedById");
 
-                    b.ToTable("BlogPosts", null, t =>
+                    b.ToTable("BlogPosts", t =>
                         {
                             t.HasComment("A blog-post posted by the admin");
                         });
@@ -239,7 +239,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("EventId");
 
-                    b.ToTable("EventComments", null, t =>
+                    b.ToTable("EventComments", t =>
                         {
                             t.HasComment("The comment on an event");
                         });
@@ -284,7 +284,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("ItemId");
 
-                    b.ToTable("ItemComments", null, t =>
+                    b.ToTable("ItemComments", t =>
                         {
                             t.HasComment("The comment on an item");
                         });
@@ -329,7 +329,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("SpotId");
 
-                    b.ToTable("SpotComments", null, t =>
+                    b.ToTable("SpotComments", t =>
                         {
                             t.HasComment("The comment on a spot");
                         });
@@ -374,7 +374,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("WantedItemId");
 
-                    b.ToTable("WantedItemComments", null, t =>
+                    b.ToTable("WantedItemComments", t =>
                         {
                             t.HasComment("The comment on a wanted item");
                         });
@@ -446,7 +446,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("SpotId");
 
-                    b.ToTable("Events", null, t =>
+                    b.ToTable("Events", t =>
                         {
                             t.HasComment("A wind-sports event posted by the admin");
 
@@ -484,7 +484,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("EntityType", "EntityId", "DisplayOrder");
 
-                    b.ToTable("Images", null, t =>
+                    b.ToTable("Images", t =>
                         {
                             t.HasComment("Image associated with a listed entity");
                         });
@@ -520,10 +520,6 @@ namespace TheWindCorner.Data.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)")
                         .HasComment("A full description of the item");
-
-                    b.Property<bool>("IsApproved")
-                        .HasColumnType("bit")
-                        .HasComment("If the Item has been approved for listing");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit")
@@ -567,7 +563,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("CreatedById");
 
-                    b.ToTable("Items", null, t =>
+                    b.ToTable("Items", t =>
                         {
                             t.HasComment("Item listed for sale");
                         });
@@ -616,7 +612,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("IsRead", "IsHandled");
 
-                    b.ToTable("Notifications", null, t =>
+                    b.ToTable("Notifications", t =>
                         {
                             t.HasComment("Notification to the admin about user's action");
                         });
@@ -643,10 +639,6 @@ namespace TheWindCorner.Data.Migrations
                         .HasColumnType("nvarchar(1000)")
                         .HasComment("A full description of the spot");
 
-                    b.Property<bool>("IsApproved")
-                        .HasColumnType("bit")
-                        .HasComment("If the spot has been approved for listing");
-
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit")
                         .HasComment("If the spot has been deleted");
@@ -669,7 +661,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("CreatedById");
 
-                    b.ToTable("Spots", null, t =>
+                    b.ToTable("Spots", t =>
                         {
                             t.HasComment("A location, where one of the wind-sports can be practiced");
                         });
@@ -701,10 +693,6 @@ namespace TheWindCorner.Data.Migrations
                         .HasColumnType("nvarchar(1000)")
                         .HasComment("A full description of the wanted item");
 
-                    b.Property<bool>("IsApproved")
-                        .HasColumnType("bit")
-                        .HasComment("If the wanted item has been approved for listing");
-
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit")
                         .HasComment("If the wanted item has been deleted");
@@ -723,7 +711,7 @@ namespace TheWindCorner.Data.Migrations
 
                     b.HasIndex("CreatedById");
 
-                    b.ToTable("WantedItems", null, t =>
+                    b.ToTable("WantedItems", t =>
                         {
                             t.HasComment("Item that an user is looking for");
                         });

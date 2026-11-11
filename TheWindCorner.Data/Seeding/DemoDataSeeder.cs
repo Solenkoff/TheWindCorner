@@ -250,7 +250,6 @@
                 Price = price,
                 Description = description,
                 DateAdded = DateTime.UtcNow.AddDays(-daysAgo),
-                IsApproved = true,
                 CreatedById = createdById
             };
         }

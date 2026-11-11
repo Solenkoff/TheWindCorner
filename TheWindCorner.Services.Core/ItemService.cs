@@ -25,8 +25,7 @@
             string? category = null)
         {
             IQueryable<Item> items = this.itemRepository
-                .AllAsNoTracking()
-                .Where(i => i.IsApproved);
+                .AllAsNoTracking();
 
             if (!string.IsNullOrWhiteSpace(category))
             {

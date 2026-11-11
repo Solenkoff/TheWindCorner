@@ -44,10 +44,6 @@
         public DateTime DateAdded { get; set; }
 
         [Required]
-        [Comment("If the wanted item has been approved for listing")]
-        public bool IsApproved { get; set; } = false;
-
-        [Required]
         [Comment("If the wanted item has been bought")]
         public bool IsFulfilled { get; set; } = false;
 
