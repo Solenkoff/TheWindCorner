@@ -6,5 +6,8 @@
     {
         Task<IEnumerable<GetAllItemsResponseModel>> GetAllItemsAsync(
             string? category = null);
+
+        Task<GetItemDetailsResponseModel?> GetItemDetailsAsync(Guid id);
+
     }
 }

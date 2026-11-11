@@ -1,0 +1,249 @@
+﻿/*  Page layout  */
+
+.item-details-section {
+    padding: 40px 0 80px;
+    min-height: 70vh;
+}
+
+
+ /* Breadcrumbs */
+
+.item-breadcrumbs {
+    margin-bottom: 30px;
+    font-size: 14px;
+}
+
+.item-breadcrumbs a {
+    color: #1b2f45;
+}
+
+        .item-breadcrumbs a:hover {
+            color: #56b8e6;
+        }
+
+
+/* Listing information */
+
+.item-details-info {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.item-details-category {
+    color: #6c757d;
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+}
+
+.item-details-title {
+    color: #1b2f45;
+    font-size: clamp(26px, 3vw, 36px);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    margin-bottom: 15px;
+}
+
+.item-details-price {
+    color: #1b2f45;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.item-details-info hr {
+    border: 0;
+    border-top: 1px solid #e0e4e8;
+    opacity: 1;
+    margin: 24px 0;
+}
+
+
+
+/* Specifications */
+
+.item-specifications {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    row-gap: 12px;
+}
+
+.item-specifications dt {
+    flex: 0 0 30%;
+    color: #6c757d;
+    font-weight: 400;
+}
+
+.item-specifications dd {
+    flex: 0 0 70%;
+    color: #1b2f45;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    margin: 0;
+}
+
+
+/*  Seller information */
+
+.item-seller {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.item-seller-avatar {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.seller-avatar-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #e9eef2;
+    color: #1b2f45;
+    font-size: 26px;
+}
+
+.item-seller-label {
+    color: #6c757d;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.item-seller-name {
+    color: #1b2f45;
+    font-size: 17px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+
+/* Acttion buttons */
+
+.item-details-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 30px;
+}
+
+    .item-details-actions .btn {
+        padding: 12px 16px;
+        font-weight: 500;
+        border-radius: 5px;
+    }
+
+    .item-details-actions .flex-fill {
+        flex: 1 1 0 !important;
+    }
+
+.item-btn-primary {
+    background-color: #1b2f45;
+    border: 1px solid #1b2f45;
+    color: #fff;
+}
+
+    .item-btn-primary:hover {
+        background-color: #56b8e6;
+        border-color: #56b8e6;
+        color: #fff;
+    }
+
+.item-btn-outline {
+    background-color: transparent;
+    border: 1px solid #1b2f45;
+    color: #1b2f45;
+}
+
+    .item-btn-outline:hover {
+        background-color: #1b2f45;
+        color: #fff;
+    }
+
+.item-btn-primary:disabled {
+    background-color: #1b2f45;
+    border-color: #1b2f45;
+    color: #fff;
+}
+
+.item-btn-outline:disabled {
+    border-color: #1b2f45;
+    color: #1b2f45;
+}
+
+
+/*  Description  */
+
+.item-details-description {
+    margin-top: 40px;
+    padding-top: 30px;
+    border-top: 1px solid #e0e4e8;
+}
+
+ .item-details-description h2 {
+     color: #1b2f45;
+     font-size: 24px;
+     font-weight: 600;
+     margin-bottom: 20px;
+ }
+
+ .item-details-description p {
+     line-height: 1.8;
+     white-space: pre-wrap;
+     overflow-wrap: anywhere;
+ }
+
+ .row.g-5 {
+     gap: 40px;
+ }
+
+.col-lg-6 {
+    width: calc(50% - 20px);
+}
+
+/* Responsive layout */
+@media (max-width: 991.98px) {
+    .item-details-actions {
+        margin-top: 0;
+    }
+
+    .item-details-description {
+        margin-top: 35px;
+    }
+
+    .row.g-5 {
+        gap: 0;
+    }
+
+    .col-lg-6 {
+        width: 100%;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .item-details-section {
+        padding: 10px 0 50px;
+    }
+
+    .item-details-actions .btn {
+        padding: 10px 8px;
+        font-size: 14px;
+    }
+
+    .row.g-5 {
+        gap: 0;
+    }
+
+    .col-lg-6 {
+        width: 100%;
+    }
+}

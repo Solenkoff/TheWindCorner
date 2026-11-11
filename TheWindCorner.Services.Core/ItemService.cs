@@ -63,5 +63,44 @@
 
             return result;
         }
+
+        public async Task<GetItemDetailsResponseModel?> GetItemDetailsAsync(Guid id)
+        {
+            
+            IQueryable<string> imagePaths = this.imageRepository
+                .AllAsNoTracking()
+                .Where(img => img.EntityType == ImageEntityType.Item 
+                           && img.EntityId == id)
+                .OrderBy(img => img.DisplayOrder)
+                .Select(img => img.Path);
+
+            GetItemDetailsResponseModel? item = await this.itemRepository
+                .AllAsNoTracking()
+                .Where(i => i.Id == id)
+                .Select(i => new GetItemDetailsResponseModel
+                {
+                    Id = i.Id,
+                    Category = i.Category.ToString(),
+                    ItemType = i.ItemType.ToString(),
+                    Title = i.Title,
+                    Brand = i.Brand,
+                    Model = i.Model,
+                    Size = i.Size,
+                    Year = i.Year,
+                    Price = i.Price,
+                    Description = i.Description,
+                    DateAdded = i.DateAdded,
+                    IsSold = i.IsSold,
+                    CreatedById = i.CreatedById,
+                    SellerUserName = i.CreatedBy.UserName!,
+                    SellerProfileImagePath = i.CreatedBy.ProfileImagePath,
+                    ImagePaths = imagePaths.ToList()
+                })
+                .FirstOrDefaultAsync();
+
+            return item;
+
+        }
+
     }
 }

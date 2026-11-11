@@ -1,0 +1,180 @@
+﻿@model TheWindCorner.Web.ViewModels.Item.ItemDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/image-gallery.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/item-details.css"
+          asp-append-version="true" />
+}
+
+<section class="item-details-section">
+    <div class="container">
+
+        <!-- Breadcrumbs -->
+        <nav class="item-breadcrumbs" aria-label="Breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a asp-controller="Home" asp-action="Index">Home</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a asp-controller="Item" asp-action="Index">For Sale</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a asp-controller="Item"
+                       asp-action="Index"
+                       asp-route-category="@Model.Category">
+                        @Model.Category
+                    </a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                    @Model.ItemType
+                </li>
+            </ol>
+        </nav>
+
+        <div class="row g-5">
+
+            <!-- Left column: Gallery -->
+            <div class="col-lg-6">
+                <partial name="_ImageGallery" model="Model.Gallery" />
+            </div>
+
+            <!-- Right column: Listing information -->
+            <div class="col-lg-6">
+
+                <div class="item-details-info">
+
+                    <div class="item-details-category">
+                        @Model.Category &middot; @Model.ItemType
+                    </div>
+
+                    <h1 class="item-details-title">@Model.Title</h1>
+
+                    <div class="item-details-price">
+                        @Model.Price &euro;
+                    </div>
+
+                    <hr />
+
+                    <!-- Specifications -->
+                    <dl class="item-specifications">
+                        <dt>Brand</dt>
+                        <dd>@Model.Brand</dd>
+
+                        <dt>Model</dt>
+                        <dd>@Model.Model</dd>
+
+                        <dt>Size</dt>
+                        <dd>@Model.Size</dd>
+
+                        <dt>Year</dt>
+                        <dd>@Model.Year</dd>
+
+                        <dt>Listed on</dt>
+                        <dd>@Model.DateAdded</dd>
+                    </dl>
+
+                    <hr />
+
+                    <!-- Seller information -->
+                    <div class="item-seller">
+
+                        @if (!string.IsNullOrWhiteSpace(Model.SellerProfileImagePath))
+                        {
+                            <img class="item-seller-avatar"
+                                 src="@Model.SellerProfileImagePath"
+                                 alt="@Model.SellerUserName" />
+                        }
+                        else
+                        {
+                            <div class="item-seller-avatar seller-avatar-placeholder">
+                                <i class="bi bi-person"></i>
+                            </div>
+                        }
+
+                        <div>
+                            <span class="item-seller-label">Listed by</span>
+                            <div class="item-seller-name">
+                                @Model.SellerUserName
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Action buttons -->
+                    @if (User.Identity?.IsAuthenticated == true && !Model.IsSold)
+                    {
+                        <div class="item-details-actions">
+
+                            @if (Model.IsOwner)
+                            {
+                                <button type="button"
+                                        class="btn item-btn-primary w-100"
+                                        disabled>
+                                    Mark as sold
+                                </button>
+
+                                <div class="d-flex gap-3">
+                                    <button type="button"
+                                            class="btn item-btn-outline flex-fill"
+                                            disabled>
+                                        <i class="bi bi-pencil"></i>
+                                        Edit listing
+                                    </button>
+
+                                    <button type="button"
+                                            class="btn btn-outline-danger flex-fill"
+                                            disabled>
+                                        <i class="bi bi-trash"></i>
+                                        Delete listing
+                                    </button>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="d-flex gap-3">
+                                    <button type="button"
+                                            class="btn item-btn-primary flex-fill"
+                                            disabled>
+                                        Contact seller
+                                    </button>
+
+                                    <button type="button"
+                                            class="btn item-btn-outline flex-fill"
+                                            disabled>
+                                        Add to favorites
+                                    </button>
+                                </div>
+                            }
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Description -->
+        <div class="item-details-description">
+            <h2>Description</h2>
+            <p>@Model.Description</p>
+        </div>
+
+        <!-- Comments will be implemented separately -->
+
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/image-gallery.js"
+            asp-append-version="true"></script>
+}
