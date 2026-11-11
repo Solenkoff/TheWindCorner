@@ -1,0 +1,87 @@
+﻿@model TheWindCorner.Web.ViewModels.Shared.ImageGalleryViewModel
+
+@{
+    List<string> images = Model.ImagePaths
+        .Where(path => !string.IsNullOrWhiteSpace(path))
+        .ToList();
+
+    bool hasImages = images.Count > 0;
+    bool hasMultipleImages = images.Count > 1;
+
+    string placeholderPath = "/images/no-image-provided.png";
+    string galleryId = $"gallery-{Guid.NewGuid():N}";
+}
+
+<div class="image-gallery @(Model.IsPortrait ? "gallery-portrait" : "gallery-landscape") @(hasMultipleImages ? "gallery-multiple" : "")"
+     data-image-gallery>
+
+    @if (hasMultipleImages)
+    {
+        <div class="gallery-thumbnails">
+            @for (int i = 0; i < images.Count; i++)
+            {
+                <button type="button"
+                        class="gallery-thumbnail @(i == 0 ? "active" : "")"
+                        data-gallery-index="@i"
+                        aria-label="View image @(i + 1)"
+                        aria-pressed="@(i == 0 ? "true" : "false")">
+
+                    <img src="@images[i]"
+                         alt="@Model.AltText - thumbnail @(i + 1)"
+                         onerror="this.onerror=null;this.src='@placeholderPath';" />
+                </button>
+            }
+        </div>
+    }
+
+    <div class="gallery-main">
+
+        @if (hasImages)
+        {
+            @for (int i = 0; i < images.Count; i++)
+            {
+                <a href="@images[i]"
+                   class="gallery-slide glightbox @(i == 0 ? "active" : "")"
+                   data-gallery="@galleryId"
+                   data-gallery-slide="@i">
+
+                    <img src="@images[i]"
+                         alt="@Model.AltText - image @(i + 1)"
+                         onerror="this.onerror=null;this.src='@placeholderPath';" />
+                </a>
+            }
+        }
+        else
+        {
+            <div class="gallery-slide active">
+                <img src="@placeholderPath"
+                     alt="No image provided" />
+            </div>
+        }
+
+        @if (Model.IsSold)
+        {
+            <span class="gallery-sold-stamp">SOLD</span>
+        }
+
+        @if (hasMultipleImages)
+        {
+            <button type="button"
+                    class="gallery-arrow gallery-prev"
+                    aria-label="Previous image">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+
+            <button type="button"
+                    class="gallery-arrow gallery-next"
+                    aria-label="Next image">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+
+            <span class="gallery-counter" aria-live="polite">
+                1 / @images.Count
+            </span>
+        }
+
+    </div>
+</div>
