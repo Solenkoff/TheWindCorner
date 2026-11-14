@@ -8,6 +8,8 @@
     using TheWindCorner.Data.Models.User;
     using TheWindCorner.Services.Core;
     using TheWindCorner.Services.Core.Contracts;
+    using TheWindCorner.Services.Core.Data.Shared.Contracts;
+    using TheWindCorner.Web.Infrastructure.Storage;
 
     public static class ServiceCollectionExtensions
     {
@@ -59,8 +61,11 @@
         {
             services.AddScoped<IItemService, ItemService>();
 
+            services.AddScoped<IImageStorageService, LocalImageStorageService>();
+
             return services;
         }
+
 
 
     }
