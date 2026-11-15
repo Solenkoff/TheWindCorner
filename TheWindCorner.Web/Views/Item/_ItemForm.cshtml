@@ -1,0 +1,163 @@
+﻿@using System.Text.Json
+@using TheWindCorner.Data.Models.Enums
+@using TheWindCorner.Data.Models.Mappings
+@using static TheWindCorner.Common.InputValidationConstants.Image
+
+@model TheWindCorner.Web.ViewModels.Item.ItemFormInputModel
+
+@{
+    var categories = Enum.GetValues<Category>()
+        .Where(c => c != Category.Unknown)
+        .ToList();
+
+    var categoryItemTypes = categories.ToDictionary(
+        c => c.ToString(),
+        c => CategoryItemTypeMapping.GetItemTypes(c)
+            .Select(t => t.ToString())
+            .ToArray());
+}
+
+<div class="item-form-group">
+
+    <h2>Equipment details</h2>
+
+    <div class="row g-3">
+
+        <div class="col-md-6">
+            <label asp-for="Category" class="form-label required-field"></label>
+
+            <select asp-for="Category" class="form-select">
+                <option value="">Select category</option>
+
+                @foreach (var category in categories)
+                {
+                    <option value="@category">@category</option>
+                }
+            </select>
+
+            <span asp-validation-for="Category" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="ItemType" class="form-label required-field"></label>
+
+            <select asp-for="ItemType"
+                    class="form-select"
+                    data-selected-value="@Model.ItemType">
+                <option value="">Select item type</option>
+            </select>
+
+            <span asp-validation-for="ItemType" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="Title" class="form-label required-field"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="Brand" class="form-label"></label>
+            <input asp-for="Brand" class="form-control" />
+            <span asp-validation-for="Brand" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="Model" class="form-label"></label>
+            <input asp-for="Model" class="form-control" />
+            <span asp-validation-for="Model" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="Size" class="form-label"></label>
+            <input asp-for="Size" class="form-control" />
+            <span asp-validation-for="Size" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="Year" class="form-label"></label>
+            <input asp-for="Year" class="form-control" />
+            <span asp-validation-for="Year" class="text-danger"></span>
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="item-form-group mt-4">
+
+    <h2>Price and description</h2>
+
+    <div class="row g-3">
+
+        <div class="col-md-6">
+            <label asp-for="Price" class="form-label required-field"></label>
+
+            <div class="input-group">
+                <input asp-for="Price" class="form-control" />
+                <span class="input-group-text">&euro;</span>
+            </div>
+
+            <span asp-validation-for="Price" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="Description" class="form-label required-field"></label>
+            <textarea asp-for="Description"
+                      class="form-control"
+                      rows="5"></textarea>
+            <span asp-validation-for="Description"
+                  class="text-danger"></span>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!--  photos -->
+<div class="item-form-group mt-4">
+
+    <h2>Equipment photos</h2>
+
+    <p class="text-muted">
+        Add up to @ItemMaxImageCount photos.
+        The first photo will be the main listing image.
+    </p>
+
+    <div id="image-uploader"
+         data-max-count="@ItemMaxImageCount"
+         data-max-size="@MaxFileSize"
+         data-allowed-extensions="@string.Join(",", AllowedExtensions)">
+
+        <input asp-for="Images"
+               type="file"
+               multiple
+               accept="@string.Join(",", AllowedExtensions)"
+               class="visually-hidden" />
+
+        <div id="image-preview-container"
+             class="item-image-grid">
+        </div>
+
+        <div id="image-upload-error"
+             class="text-danger mt-2"
+             role="alert">
+        </div>
+
+        <span asp-validation-for="Images"
+              class="text-danger"></span>
+
+        <small class="text-muted">
+            JPG, JPEG, PNG or WebP.
+            Maximum @(MaxFileSize / (1024 * 1024)) MB per photo.
+        </small>
+
+    </div>
+
+</div>
+
+<script type="application/json" id="category-item-types">
+    @Html.Raw(JsonSerializer.Serialize(categoryItemTypes))
+</script>

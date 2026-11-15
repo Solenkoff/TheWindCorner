@@ -6,7 +6,10 @@
     using TheWindCorner.Web.ViewModels.Item;     
     using TheWindCorner.Web.ViewModels.Shared;
     using TheWindCorner.Services.Core.Contracts;
+    using TheWindCorner.Services.Core.Data.Item.Enums;
+    using TheWindCorner.Services.Core.Data.Item.Request;
     using TheWindCorner.Services.Core.Data.Item.Response;
+    using TheWindCorner.Services.Core.Data.Shared.Request;
 
     public class ItemController : BaseController
     {
@@ -84,6 +87,113 @@
 
             return View(viewModel);
         }
+
+
+        [HttpGet]
+        public IActionResult Create()
+        {
+            ItemFormInputModel model = new ItemFormInputModel();
+
+            return View(model);
+        }
+
+
+        [HttpPost]
+        public async Task<IActionResult> Create(ItemFormInputModel inputModel)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(inputModel);
+            }
+
+            Guid? userId = this.GetUserId();
+
+            if (userId == null)
+            {
+                return Challenge();
+            }
+
+            var request = new CreateItemRequestModel
+            {
+                Category = inputModel.Category,
+                ItemType = inputModel.ItemType,
+                Title = inputModel.Title,
+                Brand = inputModel.Brand,
+                Model = inputModel.Model,
+                Size = inputModel.Size,
+                Year = inputModel.Year,
+                Price = inputModel.Price!.Value,
+                Description = inputModel.Description,
+                CreatedById = userId.Value
+            };
+
+            CreateItemResponseModel response;
+
+            try
+            {
+                foreach (var image in inputModel.Images ?? new List<IFormFile>())
+                {
+                    request.Images.Add(new ImageUploadRequestModel
+                    {
+                        FileName = image.FileName,
+                        Length = image.Length,
+                        Content = image.OpenReadStream()
+                    });
+                }
+
+                response = await this.itemService.CreateItemAsync(request);
+            }
+            finally
+            {
+                foreach (var image in request.Images)
+                {
+                    await image.Content.DisposeAsync();
+                }
+            }
+
+            switch (response.Status)
+            {
+                case ItemServiceStatus.Success:
+                    return RedirectToAction(nameof(Details),
+                        new { id = response.ItemId });
+
+                case ItemServiceStatus.InvalidCategory:
+                    ModelState.AddModelError(nameof(inputModel.Category),
+                        "Please select a valid category.");
+                    break;
+
+                case ItemServiceStatus.InvalidItemType:
+                    ModelState.AddModelError(nameof(inputModel.ItemType),
+                        "Please select a valid item type for the selected category.");
+                    break;
+
+                case ItemServiceStatus.InvalidImage:
+                    ModelState.AddModelError(nameof(inputModel.Images),
+                        response.ErrorMessage ?? "Invalid image.");
+                    break;
+
+                case ItemServiceStatus.UserNotFound:
+                    return Challenge();
+
+                case ItemServiceStatus.ImageUploadFailed:
+                    ModelState.AddModelError(nameof(inputModel.Images),
+                        "Image upload failed. Please try again.");
+                    break;
+
+                case ItemServiceStatus.PersistenceFailed:
+                    ModelState.AddModelError(string.Empty,
+                        "The listing could not be saved. Please try again.");
+                    break;
+
+                default:
+                    ModelState.AddModelError(string.Empty,
+                        "The listing could not be created. Please check your input.");
+                    break;
+            }
+
+            return View(inputModel);
+        }
+
 
     }
 }

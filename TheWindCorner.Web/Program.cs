@@ -7,8 +7,9 @@ namespace TheWindCorner.Web
     using TheWindCorner.Data.Repositories.Interfaces;
     using TheWindCorner.Web.Infrastructure.Extensions;
     using TheWindCorner.Web.ViewModels;
-	using TheWindCorner.Services.AutoMapping;
+    using TheWindCorner.Services.AutoMapping;
 
+    
     public class Program
     {
         public static async Task Main(string[] args)
@@ -39,6 +40,7 @@ namespace TheWindCorner.Web
             builder.Services.AddRazorPages();
 
             WebApplication app = builder.Build();
+
 
             await app.SeedDemoDataAsync();
 
