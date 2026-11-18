@@ -12,5 +12,9 @@
 
         Task<CreateItemResponseModel> CreateItemAsync(CreateItemRequestModel request);
 
+        Task<GetItemForEditResponseModel> GetItemForEditAsync(Guid id, Guid userId);
+
+        Task<EditItemResponseModel> EditItemAsync(EditItemRequestModel request);
+
     }
 }

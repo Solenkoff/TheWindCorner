@@ -12,6 +12,8 @@
 
     public class ItemFormInputModel
     {
+        public Guid? Id { get; set; }
+
         [Required(ErrorMessage = CategoryRequiredMessage)]
         public string Category { get; set; } = null!;
 
@@ -54,5 +56,13 @@
 
         [Display(Name = "Equipment photos")]
         public List<IFormFile>? Images { get; set; } = new();
+
+        public List<Guid>? ExistingImageIds { get; set; } = new();
+
+        public List<ItemFormImageViewModel>? ExistingImages { get; set; } = new();
+
+        public List<string>? ImageOrder { get; set; } = new();
+
     }
+
 }

@@ -17,6 +17,8 @@
     using TheWindCorner.Services.Core.Data.Shared.Utilities;
     using TheWindCorner.Services.Common.Utilities;
 
+    using static TheWindCorner.Common.InputValidationConstants.Image;
+
     public class ItemService : IItemService
     {
         private readonly IRepository<Item, Guid> itemRepository;
@@ -274,6 +276,267 @@
                 }
             }
         }
+        public async Task<GetItemForEditResponseModel> GetItemForEditAsync(
+            Guid id, Guid userId)
+        {
+            Item? item = await this.itemRepository
+                .AllAsNoTracking()
+                .FirstOrDefaultAsync(i => i.Id == id);
+
+            if (item == null)
+            {
+                return new GetItemForEditResponseModel
+                {
+                    Status = ItemServiceStatus.ItemNotFound
+                };
+            }
+
+            if (item.CreatedById != userId)
+            {
+                return new GetItemForEditResponseModel
+                {
+                    Status = ItemServiceStatus.Forbidden
+                };
+            }
+
+            List<ItemImageResponseModel> images = await this.imageRepository
+                .AllAsNoTracking()
+                .Where(img => img.EntityType == ImageEntityType.Item
+                           && img.EntityId == id)
+                .OrderBy(img => img.DisplayOrder)
+                .Select(img => new ItemImageResponseModel
+                {
+                    Id = img.Id,
+                    Path = img.Path,
+                    DisplayOrder = img.DisplayOrder
+                })
+                .ToListAsync();
+
+            return new GetItemForEditResponseModel
+            {
+                Status = ItemServiceStatus.Success,
+                Id = item.Id,
+                Category = item.Category.ToString(),
+                ItemType = item.ItemType.ToString(),
+                Title = item.Title,
+                Brand = item.Brand,
+                Model = item.Model,
+                Size = item.Size,
+                Year = item.Year,
+                Price = (int)item.Price,
+                Description = item.Description,
+                Images = images
+            };
+        }
+
+        public async Task<EditItemResponseModel> EditItemAsync(
+            EditItemRequestModel request)
+        {
+            if (!BasicModelValidator.IsValid(request))
+            {
+                return new EditItemResponseModel
+                {
+                    Status = ItemServiceStatus.InvalidRequest
+                };
+            }
+
+            Item? item = await this.itemRepository
+                .All()
+                .FirstOrDefaultAsync(i => i.Id == request.Id);
+
+            if (item == null)
+            {
+                return new EditItemResponseModel
+                {
+                    Status = ItemServiceStatus.ItemNotFound
+                };
+            }
+
+            if (item.CreatedById != request.UserId)
+            {
+                return new EditItemResponseModel
+                {
+                    Status = ItemServiceStatus.Forbidden
+                };
+            }
+
+            if (!Enum.TryParse(request.Category, true, out Category category)
+                || !Enum.IsDefined(category)
+                || category == Category.Unknown)
+            {
+                return new EditItemResponseModel
+                {
+                    Status = ItemServiceStatus.InvalidCategory
+                };
+            }
+
+            if (!Enum.TryParse(request.ItemType, true, out ItemType itemType)
+                || !Enum.IsDefined(itemType)
+                || itemType == ItemType.Unknown
+                || !CategoryItemTypeMapping.IsValidCombination(category, itemType))
+            {
+                return new EditItemResponseModel
+                {
+                    Status = ItemServiceStatus.InvalidItemType
+                };
+            }
+
+            var imageValidation = ImageUploadValidator.Validate(request.Images);
+
+            if (!imageValidation.IsValid)
+            {
+                return new EditItemResponseModel
+                {
+                    Status = ItemServiceStatus.InvalidImage,
+                    ErrorMessage = imageValidation.ErrorMessage
+                };
+            }
+
+            List<Image> existingImages = await this.imageRepository
+                .All()
+                .Where(img => img.EntityType == ImageEntityType.Item
+                           && img.EntityId == item.Id)
+                .ToListAsync();
+
+            if (request.ExistingImageIds == null
+                || request.ImageOrder == null
+                || request.ExistingImageIds.Count + request.Images.Count
+                    > ItemMaxImageCount)
+            {
+                return new EditItemResponseModel
+                {
+                    Status = ItemServiceStatus.InvalidImage,
+                    ErrorMessage = $"A listing can contain up to {ItemMaxImageCount} images."
+                };
+            }
+
+            var existingImagesById = existingImages
+                .ToDictionary(img => img.Id);
+
+            if (request.ExistingImageIds.Distinct().Count()
+                    != request.ExistingImageIds.Count
+                || request.ExistingImageIds.Any(id =>
+                    !existingImagesById.ContainsKey(id)))
+            {
+                return new EditItemResponseModel
+                {
+                    Status = ItemServiceStatus.InvalidImage,
+                    ErrorMessage = "Invalid existing images."
+                };
+            }
+
+            var expectedImageOrder = request.ExistingImageIds
+                .Select(id => $"existing:{id}")
+                .Concat(Enumerable.Range(0, request.Images.Count)
+                    .Select(index => $"new:{index}"))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            if (request.ImageOrder.Count != expectedImageOrder.Count
+                || !expectedImageOrder.SetEquals(request.ImageOrder))
+            {
+                return new EditItemResponseModel
+                {
+                    Status = ItemServiceStatus.InvalidImage,
+                    ErrorMessage = "Invalid image order."
+                };
+            }
+
+            var imagesToRemove = existingImages
+                .Where(img => !request.ExistingImageIds.Contains(img.Id))
+                .ToList();
+
+            var uploadedImagePaths = new List<string>();
+
+            try
+            {
+                foreach (var image in request.Images)
+                {
+                    string extension = Path.GetExtension(image.FileName);
+
+                    string imagePath = await this.imageStorageService.UploadAsync(
+                        image.Content,
+                        extension);
+
+                    uploadedImagePaths.Add(imagePath);
+                }
+            }
+            catch
+            {
+                await this.CleanupUploadedImagesAsync(uploadedImagePaths);
+
+                return new EditItemResponseModel
+                {
+                    Status = ItemServiceStatus.ImageUploadFailed
+                };
+            }
+
+            try
+            {
+                item.Category = category;
+                item.ItemType = itemType;
+                item.Title = request.Title;
+                item.Brand = request.Brand;
+                item.Model = request.Model;
+                item.Size = request.Size;
+                item.Year = request.Year;
+                item.Price = request.Price;
+                item.Description = request.Description;
+
+                foreach (Image image in imagesToRemove)
+                {
+                    this.imageRepository.Delete(image);
+                }
+
+                for (int i = 0; i < request.ImageOrder.Count; i++)
+                {
+                    string imageKey = request.ImageOrder[i];
+
+                    if (imageKey.StartsWith(
+                        "existing:", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Guid imageId = Guid.Parse(
+                            imageKey.Substring("existing:".Length));
+
+                        existingImagesById[imageId].DisplayOrder = i;
+                    }
+                    else
+                    {
+                        int newImageIndex = int.Parse(
+                            imageKey.Substring("new:".Length));
+
+                        var image = new Image
+                        {
+                            Path = uploadedImagePaths[newImageIndex],
+                            EntityType = ImageEntityType.Item,
+                            EntityId = item.Id,
+                            DisplayOrder = i
+                        };
+
+                        await this.imageRepository.AddAsync(image);
+                    }
+                }
+
+                await this.itemRepository.SaveChangesAsync();
+            }
+            catch
+            {
+                await this.CleanupUploadedImagesAsync(uploadedImagePaths);
+
+                return new EditItemResponseModel
+                {
+                    Status = ItemServiceStatus.PersistenceFailed
+                };
+            }
+
+            await this.CleanupUploadedImagesAsync(
+                imagesToRemove.Select(img => img.Path));
+
+            return new EditItemResponseModel
+            {
+                Status = ItemServiceStatus.Success
+            };
+        }
+
 
     }
 }
