@@ -154,8 +154,7 @@
             switch (response.Status)
             {
                 case ItemServiceStatus.Success:
-                    return RedirectToAction(nameof(Details),
-                        new { id = response.ItemId });
+                    return RedirectToAction(nameof(Details), new { id = response.ItemId });
 
                 case ItemServiceStatus.InvalidCategory:
                     ModelState.AddModelError(nameof(inputModel.Category),
@@ -172,8 +171,7 @@
                         response.ErrorMessage ?? "Invalid image.");
                     break;
 
-                case ItemServiceStatus.UserNotFound:
-                    return Challenge();
+                case ItemServiceStatus.UserNotFound: return Challenge();
 
                 case ItemServiceStatus.ImageUploadFailed:
                     ModelState.AddModelError(nameof(inputModel.Images),
@@ -185,15 +183,230 @@
                         "The listing could not be saved. Please try again.");
                     break;
 
-                default:
-                    ModelState.AddModelError(string.Empty,
+                default: ModelState.AddModelError(string.Empty,
                         "The listing could not be created. Please check your input.");
                     break;
+
             }
 
             return View(inputModel);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Edit(Guid id)
+        {
+            Guid? userId = this.GetUserId();
+
+            if (userId == null)
+            {
+                return Challenge();
+            }
+
+            var response = await this.itemService
+                .GetItemForEditAsync(id, userId.Value);
+
+            if (response.Status == ItemServiceStatus.ItemNotFound)
+            {
+                return NotFound();
+            }
+
+            if (response.Status == ItemServiceStatus.Forbidden)
+            {
+                return Forbid();
+            }
+
+            var inputModel = new ItemFormInputModel
+            {
+                Id = response.Id,
+                Category = response.Category,
+                ItemType = response.ItemType,
+                Title = response.Title,
+                Brand = response.Brand,
+                Model = response.Model,
+                Size = response.Size,
+                Year = response.Year,
+                Price = response.Price,
+                Description = response.Description,
+
+                ExistingImages = response.Images
+                    .Select(img => new ItemFormImageViewModel
+                    {
+                        Id = img.Id,
+                        Path = img.Path
+                    })
+                    .ToList(),
+
+                ExistingImageIds = response.Images
+                    .Select(img => img.Id)
+                    .ToList(),
+
+                ImageOrder = response.Images
+                    .Select(img => $"existing:{img.Id}")
+                    .ToList()
+            };
+
+            return View(inputModel);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(Guid id, ItemFormInputModel inputModel)
+        {
+            if (inputModel.Id != id)
+            {
+                return BadRequest();
+            }
+
+            Guid? userId = this.GetUserId();
+
+            if (userId == null)
+            {
+                return Challenge();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return await this.RedisplayEditFormAsync(
+                    id, userId.Value, inputModel);
+            }
+
+            var request = new EditItemRequestModel
+            {
+                Id = id,
+                UserId = userId.Value,
+                Category = inputModel.Category,
+                ItemType = inputModel.ItemType,
+                Title = inputModel.Title,
+                Brand = inputModel.Brand,
+                Model = inputModel.Model,
+                Size = inputModel.Size,
+                Year = inputModel.Year,
+                Price = inputModel.Price!.Value,
+                Description = inputModel.Description,
+                ExistingImageIds = inputModel.ExistingImageIds ?? new(),
+                ImageOrder = inputModel.ImageOrder ?? new()
+            };
+
+            EditItemResponseModel response;
+
+            try
+            {
+                foreach (var image in inputModel.Images ?? new())
+                {
+                    request.Images.Add(new ImageUploadRequestModel
+                    {
+                        FileName = image.FileName,
+                        Length = image.Length,
+                        Content = image.OpenReadStream()
+                    });
+                }
+
+                response = await this.itemService.EditItemAsync(request);
+            }
+            finally
+            {
+                foreach (var image in request.Images)
+                {
+                    await image.Content.DisposeAsync();
+                }
+            }
+
+            switch (response.Status)
+            {
+                case ItemServiceStatus.Success:
+                    return RedirectToAction(nameof(Details), new { id });
+
+                case ItemServiceStatus.ItemNotFound:
+                    return NotFound();
+
+                case ItemServiceStatus.Forbidden:
+                    return Forbid();
+
+                case ItemServiceStatus.InvalidCategory:
+                    ModelState.AddModelError(
+                        nameof(inputModel.Category),
+                        "Please select a valid category.");
+                    break;
+
+                case ItemServiceStatus.InvalidItemType:
+                    ModelState.AddModelError(
+                        nameof(inputModel.ItemType),
+                        "Please select a valid item type for this category.");
+                    break;
+
+                case ItemServiceStatus.InvalidImage:
+                    ModelState.AddModelError(
+                        nameof(inputModel.Images),
+                        response.ErrorMessage ?? "Invalid images.");
+                    break;
+
+                case ItemServiceStatus.ImageUploadFailed:
+                    ModelState.AddModelError(
+                        nameof(inputModel.Images),
+                        "Image upload failed. Please try again.");
+                    break;
+
+                case ItemServiceStatus.PersistenceFailed:
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Unable to save the changes. Please try again.");
+                    break;
+
+                default:
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Unable to update the listing.");
+                    break;
+            }
+
+            return await this.RedisplayEditFormAsync(
+                id, userId.Value, inputModel);
+        }
+
+
+
+
+        private async Task<IActionResult> RedisplayEditFormAsync(
+            Guid id, 
+            Guid userId, 
+            ItemFormInputModel inputModel)
+        {
+            var response = await this.itemService
+                .GetItemForEditAsync(id, userId);
+
+            if (response.Status == ItemServiceStatus.ItemNotFound)
+            {
+                return NotFound();
+            }
+
+            if (response.Status == ItemServiceStatus.Forbidden)
+            {
+                return Forbid();
+            }
+
+            inputModel.ExistingImages = response.Images
+                .Select(img => new ItemFormImageViewModel
+                {
+                    Id = img.Id,
+                    Path = img.Path
+                })
+                .ToList();
+
+            inputModel.ExistingImageIds = response.Images
+                .Select(img => img.Id)
+                .ToList();
+
+            inputModel.ImageOrder = response.Images
+                .Select(img => $"existing:{img.Id}")
+                .ToList();
+
+            inputModel.Images = new();
+
+            ModelState.Remove(nameof(inputModel.ExistingImages));
+            ModelState.Remove(nameof(inputModel.ExistingImageIds));
+            ModelState.Remove(nameof(inputModel.ImageOrder));
+
+            return View("Edit", inputModel);
+        }
 
     }
 }
