@@ -54,7 +54,19 @@
             .split(",")
             .map(extension => extension.toLowerCase());
 
-        let selectedFiles = [];
+        const existingImagesElement = document.getElementById("existing-images");
+
+        const orderInputs = document.getElementById("image-order-inputs");
+
+        const existingImages = existingImagesElement
+            ? JSON.parse(existingImagesElement.textContent)
+            : [];
+
+        let selectedImages = existingImages.map(image => ({
+            id: image.id,
+            path: image.path,
+            file: null
+        }));
 
         function validateFile(file) {
             const extension = file.name
@@ -80,8 +92,41 @@
         function synchronizeFileInput() {
             const dataTransfer = new DataTransfer();
 
-            selectedFiles.forEach(file => {
-                dataTransfer.items.add(file);
+            orderInputs.replaceChildren();
+
+            function addHiddenInput(name, value) {
+                const input = document.createElement("input");
+
+                input.type = "hidden";
+                input.name = name;
+                input.value = value;
+
+                orderInputs.appendChild(input);
+            }
+
+            let newImageIndex = 0;
+
+            selectedImages.forEach(image => {
+                if (image.file) {
+                    dataTransfer.items.add(image.file);
+
+                    addHiddenInput(
+                        "ImageOrder",
+                        `new:${newImageIndex}`
+                    );
+
+                    newImageIndex++;
+                } else {
+                    addHiddenInput(
+                        "ExistingImageIds",
+                        image.id
+                    );
+
+                    addHiddenInput(
+                        "ImageOrder",
+                        `existing:${image.id}`
+                    );
+                }
             });
 
             fileInput.files = dataTransfer.files;
@@ -90,7 +135,9 @@
         function renderPreviews() {
             // cleean old image URLs.
             previewContainer.querySelectorAll("img").forEach(image => {
-                URL.revokeObjectURL(image.src);
+                if (image.src.startsWith("blob:")) {
+                    URL.revokeObjectURL(image.src);
+                }
             });
 
             previewContainer.replaceChildren();
@@ -103,12 +150,19 @@
                     slot.classList.add("main-image-slot");
                 }
 
-                if (i < selectedFiles.length) {
-                    const file = selectedFiles[i];
+                if (i < selectedImages.length) {
+                    const selectedImage = selectedImages[i];
 
                     const image = document.createElement("img");
-                    image.src = URL.createObjectURL(file);
-                    image.alt = file.name;
+
+                    image.src = selectedImage.file
+                        ? URL.createObjectURL(selectedImage.file)
+                        : selectedImage.path;
+
+                    image.alt = selectedImage.file
+                        ? selectedImage.file.name
+                        : "Equipment photo";
+
                     image.className = "item-image-preview";
 
                     slot.appendChild(image);
@@ -122,7 +176,7 @@
                     removeButton.setAttribute("aria-label", "Remove photo");
 
                     removeButton.addEventListener("click", function () {
-                        selectedFiles.splice(i, 1);
+                        selectedImages.splice(i, 1);
 
                         errorContainer.textContent = "";
 
@@ -145,8 +199,8 @@
                         mainButton.textContent = "Set as main";
 
                         mainButton.addEventListener("click", function () {
-                            const [file] = selectedFiles.splice(i, 1);
-                            selectedFiles.unshift(file);
+                            const [selectedImage] = selectedImages.splice(i, 1);
+                            selectedImages.unshift(selectedImage);
 
                             synchronizeFileInput();
                             renderPreviews();
@@ -154,6 +208,7 @@
 
                         slot.appendChild(mainButton);
                     }
+
                 } else {
 
                     const addButton = document.createElement("button");
@@ -182,7 +237,7 @@
             const errors = [];
 
             for (const file of newFiles) {
-                if (selectedFiles.length >= maxCount) {
+                if (selectedImages.length >= maxCount) {
                     errors.push(`You can add up to ${maxCount} photos.`);
                     break;
                 }
@@ -194,7 +249,11 @@
                     continue;
                 }
 
-                selectedFiles.push(file);
+                selectedImages.push({
+                    id: null,
+                    path: null,
+                    file: file
+                });
             }
 
             errorContainer.textContent = errors.join(" ");
@@ -203,6 +262,7 @@
             renderPreviews();
         });
 
+        synchronizeFileInput();
         renderPreviews();
 
     }

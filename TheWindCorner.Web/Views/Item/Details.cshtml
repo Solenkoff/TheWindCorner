@@ -122,12 +122,13 @@
                                 </button>
 
                                 <div class="d-flex gap-3">
-                                    <button type="button"
-                                            class="btn item-btn-outline flex-fill"
-                                            disabled>
+                                    <a asp-controller="Item"
+                                       asp-action="Edit"
+                                       asp-route-id="@Model.Id"
+                                       class="btn item-btn-outline flex-fill">
                                         <i class="bi bi-pencil"></i>
                                         Edit listing
-                                    </button>
+                                    </a>
 
                                     <button type="button"
                                             class="btn btn-outline-danger flex-fill"

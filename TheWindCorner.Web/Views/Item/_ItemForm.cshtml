@@ -137,6 +137,17 @@
                accept="@string.Join(",", AllowedExtensions)"
                class="visually-hidden" />
 
+        <div id="image-order-inputs"></div>
+
+        <script type="application/json" id="existing-images">
+            @Html.Raw(JsonSerializer.Serialize(
+                Model.ExistingImages ?? new(),
+                                new JsonSerializerOptions
+                                {
+                                        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                                }))
+        </script>
+
         <div id="image-preview-container"
              class="item-image-grid">
         </div>
