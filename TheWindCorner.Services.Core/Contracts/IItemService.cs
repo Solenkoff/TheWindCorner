@@ -1,7 +1,8 @@
 ﻿namespace TheWindCorner.Services.Core.Contracts
 {
-    using TheWindCorner.Services.Core.Data.Item.Response;
+    using TheWindCorner.Services.Core.Data.Item.Enums;
     using TheWindCorner.Services.Core.Data.Item.Request;
+    using TheWindCorner.Services.Core.Data.Item.Response;
 
     public interface IItemService
     {
@@ -15,6 +16,8 @@
         Task<GetItemForEditResponseModel> GetItemForEditAsync(Guid id, Guid userId);
 
         Task<EditItemResponseModel> EditItemAsync(EditItemRequestModel request);
+
+        Task<ItemServiceStatus> DeleteItemAsync(Guid id, Guid userId, bool isPrivilegedUser);
 
     }
 }

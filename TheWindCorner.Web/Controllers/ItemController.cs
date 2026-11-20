@@ -362,6 +362,68 @@
                 id, userId.Value, inputModel);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            Guid? userId = this.GetUserId();
+
+            if (userId == null)
+            {
+                return Challenge();
+            }
+
+            GetItemDetailsResponseModel? item =
+                await this.itemService.GetItemDetailsAsync(id);
+
+            if (item == null)
+            {
+                return NotFound();
+            }
+
+            if (item.CreatedById != userId.Value
+                && !this.IsPrivilegedUser())
+            {
+                return Forbid();
+            }
+
+            return View(item);
+        }
+
+        [HttpPost]
+        [ActionName("Delete")]
+        public async Task<IActionResult> DeleteConfirmed([FromRoute] Guid id)
+        {
+            Guid? userId = this.GetUserId();
+
+            if (userId == null)
+            {
+                return Challenge();
+            }
+
+            ItemServiceStatus status =
+                await this.itemService.DeleteItemAsync(
+                    id,
+                    userId.Value,
+                    this.IsPrivilegedUser());
+
+            switch (status)
+            {
+                case ItemServiceStatus.Success:
+                    return RedirectToAction(nameof(Index));
+
+                case ItemServiceStatus.ItemNotFound:
+                    return NotFound();
+
+                case ItemServiceStatus.Forbidden:
+                    return Forbid();
+
+                default:
+                    TempData["ErrorMessage"] =
+                        "Unable to delete the listing. Please try again.";
+
+                    return RedirectToAction(nameof(Delete), new { id });
+            }
+        }
 
 
 
@@ -406,6 +468,12 @@
             ModelState.Remove(nameof(inputModel.ImageOrder));
 
             return View("Edit", inputModel);
+        }
+
+        private bool IsPrivilegedUser()
+        {
+            return User.IsInRole("Admin")
+                || User.IsInRole("Moderator");
         }
 
     }

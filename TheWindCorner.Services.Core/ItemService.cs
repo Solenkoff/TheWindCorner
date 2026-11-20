@@ -538,5 +538,39 @@
         }
 
 
+        public async Task<ItemServiceStatus> DeleteItemAsync(
+            Guid id, 
+            Guid userId, 
+            bool isPrivilegedUser)
+        {
+            Item? item = await this.itemRepository
+                .All()
+                .FirstOrDefaultAsync(i => i.Id == id);
+
+            if (item == null)
+            {
+                return ItemServiceStatus.ItemNotFound;
+            }
+
+            if (item.CreatedById != userId && !isPrivilegedUser)
+            {
+                return ItemServiceStatus.Forbidden;
+            }
+
+            try
+            {
+                this.itemRepository.SoftDelete(item);
+
+                await this.itemRepository.SaveChangesAsync();
+
+                return ItemServiceStatus.Success;
+            }
+            catch
+            {
+                return ItemServiceStatus.PersistenceFailed;
+            }
+        }
+
+
     }
 }
