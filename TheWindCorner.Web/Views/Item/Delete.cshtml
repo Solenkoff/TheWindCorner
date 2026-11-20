@@ -1,0 +1,71 @@
+﻿@model TheWindCorner.Services.Core.Data.Item.Response.GetItemDetailsResponseModel
+
+@{
+    ViewData["Title"] = "Delete listing";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/item-form.css"
+          asp-append-version="true" />
+}
+
+<section class="item-form-section">
+    <div class="container">
+        <div class="item-form-wrapper">
+
+            <h1>Delete listing</h1>
+
+            @if (TempData["ErrorMessage"] is string errorMessage)
+            {
+                <div class="alert alert-danger">
+                    @errorMessage
+                </div>
+            }
+
+            <div class="alert alert-warning">
+                Are you sure you want to delete this listing?
+                It will no longer be publicly visible.
+            </div>
+
+            <div class="d-flex align-items-center gap-3 mb-4">
+
+                <img src="@(Model.ImagePaths.FirstOrDefault()
+                                         ?? "/images/no-image-provided.png")"
+                     alt="@Model.Title"
+                     class="rounded object-fit-cover"
+                     style="width: 120px; height: 120px;" />
+
+                <div>
+                    <h4>@Model.Title</h4>
+                    <p class="mb-1">@Model.Category / @Model.ItemType</p>
+                    <strong>@Model.Price.ToString("F0") €</strong>
+                </div>
+
+            </div>
+
+            <form asp-controller="Item"
+                  asp-action="Delete"
+                  asp-route-id="@Model.Id"
+                  method="post">
+
+                <div class="d-flex justify-content-end gap-3">
+
+                    <a asp-action="Details"
+                       asp-route-id="@Model.Id"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i>
+                        Delete listing
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</section>
