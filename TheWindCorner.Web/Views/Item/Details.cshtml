@@ -2,6 +2,10 @@
 
 @{
     ViewData["Title"] = Model.Title;
+
+    bool canDelete = Model.IsOwner 
+    || User.IsInRole("Admin") 
+    || User.IsInRole("Moderator");
 }
 
 @section Styles {
@@ -17,7 +21,6 @@
 <section class="item-details-section">
     <div class="container">
 
-        <!-- Breadcrumbs -->
         <nav class="item-breadcrumbs" aria-label="Breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item">
@@ -41,12 +44,10 @@
 
         <div class="row g-5">
 
-            <!-- Left column: Gallery -->
             <div class="col-lg-6">
                 <partial name="_ImageGallery" model="Model.Gallery" />
             </div>
 
-            <!-- Right column: Listing information -->
             <div class="col-lg-6">
 
                 <div class="item-details-info">
@@ -63,7 +64,6 @@
 
                     <hr />
 
-                    <!-- Specifications -->
                     <dl class="item-specifications">
                         <dt>Brand</dt>
                         <dd>@Model.Brand</dd>
@@ -109,36 +109,20 @@
                     </div>
 
                     <!-- Action buttons -->
-                    @if (User.Identity?.IsAuthenticated == true && !Model.IsSold)
+                    @if (User.Identity?.IsAuthenticated == true)
                     {
                         <div class="item-details-actions">
 
-                            @if (Model.IsOwner)
+                            @if (Model.IsOwner && !Model.IsSold)
                             {
                                 <button type="button"
                                         class="btn item-btn-primary w-100"
                                         disabled>
                                     Mark as sold
                                 </button>
-
-                                <div class="d-flex gap-3">
-                                    <a asp-controller="Item"
-                                       asp-action="Edit"
-                                       asp-route-id="@Model.Id"
-                                       class="btn item-btn-outline flex-fill">
-                                        <i class="bi bi-pencil"></i>
-                                        Edit listing
-                                    </a>
-
-                                    <button type="button"
-                                            class="btn btn-outline-danger flex-fill"
-                                            disabled>
-                                        <i class="bi bi-trash"></i>
-                                        Delete listing
-                                    </button>
-                                </div>
                             }
-                            else
+
+                            @if (!Model.IsOwner && !Model.IsSold)
                             {
                                 <div class="d-flex gap-3">
                                     <button type="button"
@@ -155,22 +139,46 @@
                                 </div>
                             }
 
+                            @if (canDelete)
+                            {
+                                <div class="d-flex gap-3">
+
+                                    @if (Model.IsOwner && !Model.IsSold)
+                                    {
+                                        <a asp-controller="Item"
+                                           asp-action="Edit"
+                                           asp-route-id="@Model.Id"
+                                           class="btn item-btn-outline flex-fill">
+                                            <i class="bi bi-pencil"></i>
+                                            Edit listing
+                                        </a>
+                                    }
+
+                                    <a asp-controller="Item"
+                                       asp-action="Delete"
+                                       asp-route-id="@Model.Id"
+                                       class="btn btn-outline-danger flex-fill">
+                                        <i class="bi bi-trash"></i>
+                                        Delete listing
+                                    </a>
+
+                                </div>
+                            }
+
                         </div>
                     }
-
                 </div>
 
             </div>
 
         </div>
 
-        <!-- Description -->
         <div class="item-details-description">
             <h2>Description</h2>
             <p>@Model.Description</p>
         </div>
 
-        <!-- Comments will be implemented separately -->
+        <!-- ToDo: Comments here   -->
 
     </div>
 </section>
