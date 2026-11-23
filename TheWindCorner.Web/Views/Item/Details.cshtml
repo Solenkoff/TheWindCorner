@@ -3,8 +3,8 @@
 @{
     ViewData["Title"] = Model.Title;
 
-    bool canDelete = Model.IsOwner 
-    || User.IsInRole("Admin") 
+    bool canDelete = Model.IsOwner
+    || User.IsInRole("Admin")
     || User.IsInRole("Moderator");
 }
 
@@ -115,11 +115,13 @@
 
                             @if (Model.IsOwner && !Model.IsSold)
                             {
-                                <button type="button"
-                                        class="btn item-btn-primary w-100"
-                                        disabled>
+                                <a asp-controller="Item"
+                                   asp-action="MarkAsSold"
+                                   asp-route-id="@Model.Id"
+                                   class="btn item-btn-primary w-100">
+                                    <i class="bi bi-check-circle"></i>
                                     Mark as sold
-                                </button>
+                                </a>
                             }
 
                             @if (!Model.IsOwner && !Model.IsSold)
