@@ -572,5 +572,43 @@
         }
 
 
+        public async Task<ItemServiceStatus> MarkAsSoldAsync(
+            Guid id, 
+            Guid userId)
+        {
+            Item? item = await this.itemRepository
+                .All()
+                .FirstOrDefaultAsync(i => i.Id == id);
+
+            if (item == null)
+            {
+                return ItemServiceStatus.ItemNotFound;
+            }
+
+            if (item.CreatedById != userId)
+            {
+                return ItemServiceStatus.Forbidden;
+            }
+
+            if (item.IsSold)
+            {
+                return ItemServiceStatus.Success;
+            }
+
+            try
+            {
+                item.IsSold = true;
+
+                await this.itemRepository.SaveChangesAsync();
+
+                return ItemServiceStatus.Success;
+            }
+            catch
+            {
+                return ItemServiceStatus.PersistenceFailed;
+            }
+        }
+
+
     }
 }

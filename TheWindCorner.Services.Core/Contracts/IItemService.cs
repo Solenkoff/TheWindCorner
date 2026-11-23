@@ -19,5 +19,7 @@
 
         Task<ItemServiceStatus> DeleteItemAsync(Guid id, Guid userId, bool isPrivilegedUser);
 
+        Task<ItemServiceStatus> MarkAsSoldAsync(Guid id, Guid userId);
+
     }
 }

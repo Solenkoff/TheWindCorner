@@ -88,7 +88,6 @@
             return View(viewModel);
         }
 
-
         [HttpGet]
         public IActionResult Create()
         {
@@ -96,7 +95,6 @@
 
             return View(model);
         }
-
 
         [HttpPost]
         public async Task<IActionResult> Create(ItemFormInputModel inputModel)
@@ -424,6 +422,75 @@
                     return RedirectToAction(nameof(Delete), new { id });
             }
         }
+
+
+        [HttpPost]
+        [ActionName("MarkAsSold")]
+        public async Task<IActionResult> MarkAsSoldConfirmed([FromRoute] Guid id)
+        {
+            Guid? userId = this.GetUserId();
+
+            if (userId == null)
+            {
+                return Challenge();
+            }
+
+            ItemServiceStatus status =
+                await this.itemService.MarkAsSoldAsync(id, userId.Value);
+
+            switch (status)
+            {
+                case ItemServiceStatus.Success:
+                    return RedirectToAction(nameof(Details), new { id });
+
+                case ItemServiceStatus.ItemNotFound:
+                    return NotFound();
+
+                case ItemServiceStatus.Forbidden:
+                    return Forbid();
+
+                default:
+                    TempData["ErrorMessage"] =
+                        "Unable to mark the listing as sold. Please try again.";
+
+                    return RedirectToAction(nameof(MarkAsSold), new { id });
+
+            }
+
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> MarkAsSold(Guid id)
+        {
+            Guid? userId = this.GetUserId();
+
+            if (userId == null)
+            {
+                return Challenge();
+            }
+
+            GetItemDetailsResponseModel? item =
+                await this.itemService.GetItemDetailsAsync(id);
+
+            if (item == null)
+            {
+                return NotFound();
+            }
+
+            if (item.CreatedById != userId.Value)
+            {
+                return Forbid();
+            }
+
+            if (item.IsSold)
+            {
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            return View(item);
+        }
+
+
 
 
 
