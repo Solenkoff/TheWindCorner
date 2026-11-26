@@ -17,6 +17,8 @@
             await SeedUsersAsync(userManager, password);
             await SeedItemsAsync(dbContext, userManager);
             await SeedImagesAsync(dbContext);
+            await SeedWantedItemsAsync(dbContext, userManager);
+            await SeedWantedItemImagesAsync(dbContext);
         }
 
         public static async Task SeedUsersAsync(
@@ -95,6 +97,37 @@
             await dbContext.SaveChangesAsync();
         }
 
+        public static async Task SeedWantedItemsAsync(
+            ApplicationDbContext dbContext,
+            UserManager<ApplicationUser> userManager)
+        {
+            ApplicationUser windsurfer =
+                await userManager.FindByNameAsync("demo_windsurfer")
+                ?? throw new InvalidOperationException("Demo windsurfer not found.");
+
+            ApplicationUser kitesurfer =
+                await userManager.FindByNameAsync("demo_kitesurfer")
+                ?? throw new InvalidOperationException("Demo kitesurfer not found.");
+
+            IEnumerable<WantedItem> wantedItems = GetDemoWantedItems(
+                windsurfer.Id, kitesurfer.Id);
+
+            foreach (WantedItem wantedItem in wantedItems)
+            {
+                bool exists = await dbContext.WantedItems
+                    .IgnoreQueryFilters()
+                    .AnyAsync(wi => wi.Id == wantedItem.Id);
+
+                if (!exists)
+                {
+                    await dbContext.WantedItems.AddAsync(wantedItem);
+                }
+            }
+
+            await dbContext.SaveChangesAsync();
+
+        }
+
         public static async Task SeedImagesAsync(
             ApplicationDbContext dbContext)
         {
@@ -135,13 +168,54 @@
             await dbContext.SaveChangesAsync();
         }
 
+        public static async Task SeedWantedItemImagesAsync(
+            ApplicationDbContext dbContext)
+        {
+            int[] idsWithImages = { 1, 3, 4, 6, 7, 8 };
+
+            foreach (int id in idsWithImages)
+            {
+                Guid wantedItemId = Guid.Parse(
+                    $"20000000-0000-0000-0000-{id:D12}");
+
+                WantedItem? wantedItem = await dbContext.WantedItems
+                    .FirstOrDefaultAsync(wi => wi.Id == wantedItemId);
+
+                if (wantedItem == null)
+                {
+                    continue;
+                }
+
+                bool hasImages = await dbContext.Images
+                    .AnyAsync(img =>
+                        img.EntityType == ImageEntityType.WantedItem &&
+                        img.EntityId == wantedItemId);
+
+                if (hasImages)
+                {
+                    continue;
+                }
+
+                Image image = new Image
+                {
+                    EntityType = ImageEntityType.WantedItem,
+                    EntityId = wantedItemId,
+                    Path = $"/images/demo/{wantedItem.Category.ToString().ToLowerInvariant()}.png",
+                    DisplayOrder = 0
+                };
+
+                await dbContext.Images.AddAsync(image);
+            }
+
+            await dbContext.SaveChangesAsync();
+        }
+
         private static IEnumerable<Item> GetDemoItems(
             Guid windsurferId,
             Guid kitesurferId)
         {
             return new List<Item>
             {
-                // Windsurf
                 CreateItem(1, Category.Windsurf, ItemType.Board,
                 "Fanatic Gecko 120", "Fanatic", "Gecko", "120 L",
                 2022, 850, "Freeride board in good condition.",
@@ -162,7 +236,6 @@
                     2021, 450, "Carbon boom with normal signs of use.",
                     12, windsurferId),
                 
-                // Kitesurf
                 CreateItem(2, Category.Kitesurf, ItemType.Kite,
                     "Duotone Evo 9m", "Duotone", "Evo", "9 m²",
                     2023, 1200, "Versatile freeride kite with minimal use.",
@@ -183,7 +256,6 @@
                     2023, 280, "Control bar with lines in good condition.",
                     10, kitesurferId),
                 
-                // Wingfoil
                 CreateItem(9, Category.Wingfoil, ItemType.Wing,
                     "F-One Strike 5m", "F-One", "Strike", "5 m²",
                     2023, 650, "Lightweight wing without repairs.",
@@ -223,6 +295,54 @@
             };
         }
 
+        private static IEnumerable<WantedItem> GetDemoWantedItems(
+            Guid windsurferId,
+            Guid kitesurferId)
+        {
+            return new List<WantedItem>
+            {
+                CreateWantedItem(1, Category.Windsurf,
+                    "Looking for a Duotone Super Hero 4.7",
+                    "Looking for a 4.7 m² wave sail in good condition, preferably from 2022 or newer.",
+                    1, windsurferId),
+                
+                CreateWantedItem(2, Category.Windsurf,
+                    "Wanted: Freeride board 110-120L",
+                    "Looking for a freeride board suitable for intermediate riders. Open to different                 brands.",
+                    4, windsurferId),
+                
+                CreateWantedItem(3, Category.Windsurf,
+                    "Looking for a 430 RDM mast",
+                    "Preferably at least 75% carbon, without damage or previous repairs.",
+                    2, windsurferId, true),
+                
+                CreateWantedItem(4, Category.Kitesurf,
+                    "Wanted: Duotone Evo 9m",
+                    "Looking for a used Evo kite in good condition. Ideally with a compatible control                 bar.",
+                    3, kitesurferId),
+                
+                CreateWantedItem(5, Category.Kitesurf,
+                    "Looking for a twin-tip board",
+                    "Looking for a freeride twin-tip board around 136-140 cm with straps and fins.",
+                    7, kitesurferId),
+                
+                CreateWantedItem(6, Category.Wingfoil,
+                    "Wanted: Wingfoil board around 100L",
+                    "Looking for a board between 95 and 110 litres suitable for a progressing rider.",
+                    5, windsurferId),
+                
+                CreateWantedItem(7, Category.Wingfoil,
+                    "Looking for a 5m wing",
+                    "Interested in a lightweight wing in good condition without major repairs.",
+                    6, kitesurferId, true),
+                
+                CreateWantedItem(8, Category.Other,
+                    "Wanted: Roof rack pads",
+                    "Looking for a pair of roof rack pads for transporting windsurfing equipment.",
+                    9, windsurferId)
+            };
+        }
+
         private static Item CreateItem(
             int id,
             Category category,
@@ -251,6 +371,27 @@
                 Description = description,
                 DateAdded = DateTime.UtcNow.AddDays(-daysAgo),
                 CreatedById = createdById
+            };
+        }
+
+        private static WantedItem CreateWantedItem(
+            int id,
+            Category category,
+            string title,
+            string description,
+            int daysAgo,
+            Guid createdById,
+            bool isFulfilled = false)
+        {
+            return new WantedItem
+            {
+                Id = Guid.Parse($"20000000-0000-0000-0000-{id:D12}"),
+                Category = category,
+                Title = title,
+                Description = description,
+                DateAdded = DateTime.UtcNow.AddDays(-daysAgo),
+                CreatedById = createdById,
+                IsFulfilled = isFulfilled
             };
         }
 
