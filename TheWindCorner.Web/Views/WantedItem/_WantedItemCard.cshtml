@@ -1,0 +1,36 @@
+﻿@model TheWindCorner.Web.ViewModels.WantedItem.WantedItemCardViewModel
+
+<article class="item-card">
+    <a asp-controller="WantedItem"
+       asp-action="Details"
+       asp-route-id="@Model.Id"
+       class="item-card-link">
+
+        <div class="item-card-image">
+            <img src="@Model.ImagePath"
+                 alt="@Model.Title"
+                 loading="lazy"
+                 onerror="this.onerror=null;this.src='/images/no-image-provided.png';" />
+
+            @if (Model.IsFulfilled)
+            {
+                <span class="item-sold-stamp">FOUND</span>
+            }
+        </div>
+
+        <div class="item-card-content">
+
+            <div class="item-card-category text-muted small mb-1">
+                @Model.Category
+            </div>
+
+            <h3 class="item-card-title">@Model.Title</h3>
+
+            <div class="item-card-date">
+                <i class="bi bi-calendar3"></i>
+                @Model.DateAdded
+            </div>
+
+        </div>
+    </a>
+</article>

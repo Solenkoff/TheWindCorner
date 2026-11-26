@@ -1,0 +1,46 @@
+﻿@model TheWindCorner.Web.ViewModels.WantedItem.WantedItemCatalogViewModel
+
+@{
+    ViewData["Title"] = "Wanted";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/catalog.css"
+          asp-append-version="true" />
+}
+
+<section class="catalog-section">
+    <div class="container">
+
+        <div class="section-title">
+            <h2>Wanted Gear</h2>
+            <p>See what gear other members are looking for.</p>
+        </div>
+
+        @if (Model.Items.Any())
+        {
+            <div class="row row-cols-1 row-cols-sm-2
+                                row-cols-lg-3 row-cols-xl-4 g-4">
+
+                @foreach (var item in Model.Items)
+                {
+                    <div class="col">
+                        <partial name="_WantedItemCard" model="item" />
+                    </div>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="catalog-empty">
+                <i class="bi bi-search"></i>
+                <h3>No wanted listings found</h3>
+                <p>There are currently no wanted listings to display.</p>
+            </div>
+        }
+
+    </div>
+
+</section>
