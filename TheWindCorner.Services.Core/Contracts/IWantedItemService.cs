@@ -6,6 +6,8 @@
     {
         Task<IEnumerable<GetAllWantedItemsResponseModel>> GetAllWantedItemsAsync();
 
+        Task<GetWantedItemDetailsResponseModel?> GetWantedItemDetailsAsync(Guid id);
+
     }
 
 }
