@@ -59,9 +59,9 @@
             </div>
         }
 
-        @if (Model.IsSold)
+        @if (!string.IsNullOrWhiteSpace(Model.StatusLabel))
         {
-            <span class="gallery-sold-stamp">SOLD</span>
+            <span class="gallery-sold-stamp">@Model.StatusLabel</span>
         }
 
         @if (hasMultipleImages)

@@ -81,7 +81,7 @@
                     ImagePaths = item.ImagePaths,
                     AltText = item.Title,
                     IsPortrait = true,
-                    IsSold = item.IsSold
+                    StatusLabel = item.IsSold ? "SOLD" : null
                 }
             };
 

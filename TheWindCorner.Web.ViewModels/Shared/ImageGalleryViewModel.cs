@@ -10,7 +10,7 @@
 
         public bool IsPortrait { get; set; }
 
-        public bool IsSold { get; set; }
+        public string? StatusLabel { get; set; }
 
     }
 
