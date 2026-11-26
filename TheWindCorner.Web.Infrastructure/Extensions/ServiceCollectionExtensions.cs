@@ -63,6 +63,9 @@
 
             services.AddScoped<IImageStorageService, LocalImageStorageService>();
 
+            services.AddScoped<IWantedItemService, WantedItemService>();
+
+
             return services;
         }
 
