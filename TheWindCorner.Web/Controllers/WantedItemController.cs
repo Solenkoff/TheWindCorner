@@ -3,6 +3,7 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Authorization;
 
+    using TheWindCorner.Web.ViewModels.Shared;
     using TheWindCorner.Web.ViewModels.WantedItem;
     using TheWindCorner.Services.Core.Contracts;
     using TheWindCorner.Services.Core.Data.WantedItem.Response;
@@ -40,5 +41,41 @@
 
             return View(viewModel);
         }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> Details(Guid id)
+        {
+            GetWantedItemDetailsResponseModel? wantedItem =
+                await this.wantedItemService.GetWantedItemDetailsAsync(id);
+
+            if (wantedItem == null)
+            {
+                return NotFound();
+            }
+
+            WantedItemDetailsViewModel viewModel = new WantedItemDetailsViewModel
+            {
+                Id = wantedItem.Id,
+                Category = wantedItem.Category,
+                Title = wantedItem.Title,
+                Description = wantedItem.Description,
+                DateAdded = wantedItem.DateAdded.ToString("dd.MM.yyyy"),
+                IsFulfilled = wantedItem.IsFulfilled,
+                IsOwner = this.GetUserId() == wantedItem.CreatedById,
+                AuthorUserName = wantedItem.AuthorUserName,
+                AuthorProfileImagePath = wantedItem.AuthorProfileImagePath,
+                Gallery = new ImageGalleryViewModel
+                {
+                    ImagePaths = wantedItem.ImagePaths,
+                    AltText = wantedItem.Title,
+                    IsPortrait = true,
+                    StatusLabel = wantedItem.IsFulfilled ? "FOUND" : null
+                }
+            };
+
+            return View(viewModel);
+        }
+
     }
 }
