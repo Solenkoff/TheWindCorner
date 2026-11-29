@@ -39,6 +39,21 @@
             public const string InvalidItemTypeMessage = "Please select a valid item type for the selected category.";
         }
 
+        public static class WantedItem
+        {
+            public const string CategoryRequiredMessage = "Please select a category.";
+
+            public const string InvalidCategoryMessage = "Please select a valid category.";
+
+            public const string TitleRequiredMessage = "Please enter a title.";
+
+            public const string TitleLengthMessage = "Title must be between {2} and {1} characters.";
+
+            public const string DescriptionRequiredMessage = "Please enter a description.";
+
+            public const string DescriptionLengthMessage = "Description must be between {2} and {1} characters.";
+        }
+
         public static class Image
         {
             public const string MaxImageCountMessage = "You can upload up to {0} images.";

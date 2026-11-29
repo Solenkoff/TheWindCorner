@@ -1,0 +1,124 @@
+﻿@using System.Text.Json
+@using TheWindCorner.Data.Models.Enums
+@using static TheWindCorner.Common.InputValidationConstants.Image
+
+@model TheWindCorner.Web.ViewModels.WantedItem.WantedItemFormInputModel
+
+@{
+    var categories = Enum.GetValues<Category>()
+        .Where(c => c != Category.Unknown)
+        .ToList();
+}
+
+<div class="item-form-group">
+
+    <h2>Gear details</h2>
+
+    <div class="row g-3">
+
+        <div class="col-md-6">
+            <label asp-for="Category"
+                   class="form-label required-field"></label>
+
+            <select asp-for="Category" class="form-select">
+                <option value="">Select category</option>
+
+                @foreach (var category in categories)
+                {
+                    <option value="@category">@category</option>
+                }
+            </select>
+
+            <span asp-validation-for="Category"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="Title"
+                   class="form-label required-field"></label>
+
+            <input asp-for="Title" class="form-control" />
+
+            <span asp-validation-for="Title"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="Description"
+                   class="form-label required-field"></label>
+
+            <textarea asp-for="Description"
+                      class="form-control"
+                      rows="5"></textarea>
+
+            <span asp-validation-for="Description"
+                  class="text-danger"></span>
+        </div>
+
+    </div>
+
+</div>
+
+<!--  photos -->
+<div class="item-form-group mt-4">
+
+    <h2>Gear photos</h2>
+
+    <p class="text-muted">
+        Add up to @ItemMaxImageCount photos.
+        The first photo will be the main listing image.
+    </p>
+
+    <div id="image-uploader"
+         data-max-count="@ItemMaxImageCount"
+         data-max-size="@MaxFileSize"
+         data-allowed-extensions="@string.Join(",", AllowedExtensions)">
+
+        <input asp-for="Images"
+               type="file"
+               multiple
+               accept="@string.Join(",", AllowedExtensions)"
+               class="visually-hidden" />
+
+        <div id="image-order-inputs">
+            @foreach (var imagge in Model.ExistingImages ?? new())
+            {
+                <input type="hidden"
+                       name="ExistingImageIds"
+                       value="@imagge.Id" />
+
+                <input type="hidden"
+                       name="ImageOrder"
+                       value="@($"existing:{imagge.Id}")" />
+            }
+        </div>
+
+        <script type="application/json" id="existing-images">
+            @Html.Raw(JsonSerializer.Serialize(
+                Model.ExistingImages ?? new(),
+                                new JsonSerializerOptions
+                                {
+                                        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                                }))
+        </script>
+
+        <div id="image-preview-container"
+             class="item-image-grid">
+        </div>
+
+        <div id="image-upload-error"
+             class="text-danger mt-2"
+             role="alert">
+        </div>
+
+        <span asp-validation-for="Images"
+              class="text-danger"></span>
+
+        <small class="text-muted">
+            JPG, JPEG, PNG or WebP.
+            Maximum @(MaxFileSize / (1024 * 1024)) MB per photo.
+        </small>
+
+    </div>
+
+</div>

@@ -30,4 +30,8 @@
     <ProjectReference Include="..\TheWindCorner.Web.ViewModels\TheWindCorner.Web.ViewModels.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="wwwroot\images\uploads\wanted-items\" />
+  </ItemGroup>
+
 </Project>
