@@ -262,21 +262,6 @@
 
         }
 
-        private async Task CleanupUploadedImagesAsync(
-            IEnumerable<string> uploadedImagePaths)
-        {
-            foreach (string imagePath in uploadedImagePaths)
-            {
-                try
-                {
-                    await this.imageStorageService.DeleteAsync(imagePath);
-                }
-                catch
-                {
-                    // !!! Cleanup failure should not hide the original operation failure
-                }
-            }
-        }
 
         public async Task<GetItemForEditResponseModel> GetItemForEditAsync(
             Guid id, Guid userId)
@@ -607,6 +592,23 @@
             catch
             {
                 return ItemServiceStatus.PersistenceFailed;
+            }
+        }
+
+
+        private async Task CleanupUploadedImagesAsync(
+            IEnumerable<string> uploadedImagePaths)
+        {
+            foreach (string imagePath in uploadedImagePaths)
+            {
+                try
+                {
+                    await this.imageStorageService.DeleteAsync(imagePath);
+                }
+                catch
+                {
+                    // !!! Cleanup failure should not hide the original operation failure
+                }
             }
         }
 
