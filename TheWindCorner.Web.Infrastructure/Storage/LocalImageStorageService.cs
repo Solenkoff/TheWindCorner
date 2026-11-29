@@ -3,14 +3,25 @@
     using Microsoft.AspNetCore.Hosting;
 
     using TheWindCorner.Services.Core.Data.Shared.Contracts;
+    using TheWindCorner.Services.Core.Data.Shared.Enums;
 
     using static TheWindCorner.Common.InputValidationConstants.Image;
 
     public class LocalImageStorageService : IImageStorageService
     {
-        private const string UploadUrlPrefix = "/images/uploads/items/";
+        private const string UploadUrlPrefix = "/images/uploads/";
 
         private readonly string uploadDirectory;
+
+        private static readonly Dictionary<ImageStorageFolder, string> FolderNames =
+            new()
+            {
+                { ImageStorageFolder.Item, "items" },
+                { ImageStorageFolder.WantedItem, "wanted-items" },
+                { ImageStorageFolder.Spot, "spots" },
+                { ImageStorageFolder.Event, "events" },
+                { ImageStorageFolder.BlogPost, "blog-posts" }
+            };
 
         public LocalImageStorageService(IWebHostEnvironment environment)
         {
@@ -23,13 +34,13 @@
             this.uploadDirectory = Path.Combine(
                 environment.WebRootPath,
                 "images",
-                "uploads",
-                "items");
+                "uploads");
         }
 
         public async Task<string> UploadAsync(
             Stream content,
-            string fileExtension)
+            string fileExtension,
+            ImageStorageFolder folder)
         {
             if (content == null || !content.CanRead)
             {
@@ -46,10 +57,19 @@
                     nameof(fileExtension));
             }
 
-            Directory.CreateDirectory(this.uploadDirectory);
+            if (!FolderNames.TryGetValue(folder, out string? folderName))
+            {
+                throw new ArgumentException(
+                    "Invalid image storage folder.", nameof(folder));
+            }
+
+            string targetDirectory = Path.Combine(
+                this.uploadDirectory, folderName);
+
+            Directory.CreateDirectory(targetDirectory);
 
             string fileName = $"{Guid.NewGuid():N}{extension}";
-            string filePath = Path.Combine(this.uploadDirectory, fileName);
+            string filePath = Path.Combine(targetDirectory, fileName);
 
             try
             {
@@ -68,7 +88,7 @@
 
                 await content.CopyToAsync(fileStream);
 
-                return $"{UploadUrlPrefix}{fileName}";
+                return $"{UploadUrlPrefix}{folderName}/{fileName}";
             }
             catch
             {
@@ -93,17 +113,36 @@
                     nameof(imagePath));
             }
 
-            string fileName = imagePath[UploadUrlPrefix.Length..];
+            string relativePath = imagePath[UploadUrlPrefix.Length..];
 
-            if (string.IsNullOrWhiteSpace(fileName) ||
-                Path.GetFileName(fileName) != fileName)
+            string[] pathParts = relativePath.Split('/');
+
+            if (pathParts.Length != 2)
+            {
+                throw new ArgumentException(
+                    "The image path is invalid.", nameof(imagePath));
+            }
+
+            string folderName = pathParts[0];
+            string fileName = pathParts[1];
+
+            if (!FolderNames.ContainsValue(folderName) ||
+                string.IsNullOrWhiteSpace(fileName) ||
+                fileName.Contains('\\') ||
+                Path.GetFileName(fileName) != fileName ||
+                !Guid.TryParseExact(
+                    Path.GetFileNameWithoutExtension(fileName),
+                    "N",
+                    out _) ||
+                !AllowedExtensions.Contains(
+                    Path.GetExtension(fileName).ToLowerInvariant()))
             {
                 throw new ArgumentException(
                     "The image path is invalid.", nameof(imagePath));
             }
 
             string filePath = Path.Combine(
-                this.uploadDirectory, fileName);
+                this.uploadDirectory, folderName, fileName);
 
             if (File.Exists(filePath))
             {

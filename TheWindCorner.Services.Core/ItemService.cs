@@ -15,6 +15,7 @@
     using TheWindCorner.Services.Core.Data.Item.Response;
     using TheWindCorner.Services.Core.Data.Shared.Contracts;
     using TheWindCorner.Services.Core.Data.Shared.Utilities;
+    using TheWindCorner.Services.Core.Data.Shared.Enums;
     using TheWindCorner.Services.Common.Utilities;
 
     using static TheWindCorner.Common.InputValidationConstants.Image;
@@ -194,7 +195,8 @@
 
                     string imagePath = await this.imageStorageService.UploadAsync(
                         image.Content,
-                        extension);
+                        extension,
+                        ImageStorageFolder.Item);
 
                     uploadedImagePaths.Add(imagePath);
                 }
@@ -260,7 +262,6 @@
 
         }
 
-
         private async Task CleanupUploadedImagesAsync(
             IEnumerable<string> uploadedImagePaths)
         {
@@ -276,6 +277,7 @@
                 }
             }
         }
+
         public async Task<GetItemForEditResponseModel> GetItemForEditAsync(
             Guid id, Guid userId)
         {
@@ -455,7 +457,8 @@
 
                     string imagePath = await this.imageStorageService.UploadAsync(
                         image.Content,
-                        extension);
+                        extension,
+                        ImageStorageFolder.Item);
 
                     uploadedImagePaths.Add(imagePath);
                 }
@@ -537,10 +540,9 @@
             };
         }
 
-
         public async Task<ItemServiceStatus> DeleteItemAsync(
-            Guid id, 
-            Guid userId, 
+            Guid id,
+            Guid userId,
             bool isPrivilegedUser)
         {
             Item? item = await this.itemRepository
@@ -571,9 +573,8 @@
             }
         }
 
-
         public async Task<ItemServiceStatus> MarkAsSoldAsync(
-            Guid id, 
+            Guid id,
             Guid userId)
         {
             Item? item = await this.itemRepository
