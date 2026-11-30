@@ -22,6 +22,8 @@
             Guid userId,
             bool isPrivilegedUser);
 
+        Task<WantedItemServiceStatus> MarkAsFulfilledAsync(Guid id, Guid userId);
+
 
     }
 

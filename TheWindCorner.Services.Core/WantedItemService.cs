@@ -487,6 +487,42 @@
             }
         }
 
+        public async Task<WantedItemServiceStatus> MarkAsFulfilledAsync(Guid id, Guid userId)
+        {
+            WantedItem? wantedItrm = await this.wantedItemRepository
+                .All()
+                .FirstOrDefaultAsync(wi => wi.Id == id);
+
+            if (wantedItrm == null)
+            {
+                return WantedItemServiceStatus.WantedItemNotFound;
+            }
+
+            if (wantedItrm.CreatedById != userId)
+            {
+                return WantedItemServiceStatus.Forbidden;
+            }
+
+            if (wantedItrm.IsFulfilled)
+            {
+                return WantedItemServiceStatus.Success;
+            }
+
+            try
+            {
+                wantedItrm.IsFulfilled = true;
+
+                await this.wantedItemRepository.SaveChangesAsync();
+
+                return WantedItemServiceStatus.Success;
+            }
+            catch
+            {
+                return WantedItemServiceStatus.PersistenceFailed;
+            }
+
+        }
+
 
 
         private async Task CleanupUploadedImagesAsync(

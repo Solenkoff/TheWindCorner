@@ -401,6 +401,74 @@
 
         }
 
+        [HttpGet]
+        public async Task<IActionResult> MarkAsFulfilled(Guid id)
+        {
+            Guid? userId = this.GetUserId();
+
+            if (userId == null)
+            {
+                return Challenge();
+            }
+
+            GetWantedItemDetailsResponseModel? wantedItem =
+                await this.wantedItemService.GetWantedItemDetailsAsync(id);
+
+            if (wantedItem == null)
+            {
+                return NotFound();
+            }
+
+            if (wantedItem.CreatedById != userId.Value)
+            {
+                return Forbid();
+            }
+
+            if (wantedItem.IsFulfilled)
+            {
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            return View(wantedItem);
+
+        }
+
+        [HttpPost]
+        [ActionName("MarkAsFulfilled")]
+        public async Task<IActionResult> MarkAsFulfilledConfirmed([FromRoute] Guid id)
+        {
+            Guid? userId = this.GetUserId();
+
+            if (userId == null)
+            {
+                return Challenge();
+            }
+
+            WantedItemServiceStatus status = await this.wantedItemService
+                .MarkAsFulfilledAsync(id, userId.Value);
+
+            switch (status)
+            {
+                case WantedItemServiceStatus.Success:
+                    return RedirectToAction(nameof(Details), new { id });
+
+                case WantedItemServiceStatus.WantedItemNotFound:
+                    return NotFound();
+
+                case WantedItemServiceStatus.Forbidden:
+                    return Forbid();
+
+                default:
+                    TempData["ErrorMessage"] =
+                        "Unable to mark the listing as found. Please try again.";
+
+                    return RedirectToAction(
+                        nameof(MarkAsFulfilled), new { id });
+
+            }
+
+        }
+
 
 
         private async Task<IActionResult> RedisplayEditFormAsync(
