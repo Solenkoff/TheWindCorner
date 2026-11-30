@@ -454,6 +454,39 @@
             };
         }
 
+        public async Task<WantedItemServiceStatus> DeleteWantedItemAsync(
+            Guid id,
+            Guid userId,
+            bool isPrivilegedUser)
+        {
+            WantedItem? wantedItem = await this.wantedItemRepository
+                .All()
+                .FirstOrDefaultAsync(wi => wi.Id == id);
+
+            if (wantedItem == null)
+            {
+                return WantedItemServiceStatus.WantedItemNotFound;
+            }
+
+            if (wantedItem.CreatedById != userId && !isPrivilegedUser)
+            {
+                return WantedItemServiceStatus.Forbidden;
+            }
+
+            try
+            {
+                this.wantedItemRepository.SoftDelete(wantedItem);
+
+                await this.wantedItemRepository.SaveChangesAsync();
+
+                return WantedItemServiceStatus.Success;
+            }
+            catch
+            {
+                return WantedItemServiceStatus.PersistenceFailed;
+            }
+        }
+
 
 
         private async Task CleanupUploadedImagesAsync(

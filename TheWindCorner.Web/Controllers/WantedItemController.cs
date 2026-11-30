@@ -337,6 +337,70 @@
                 id, userId.Value, inputModel);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            Guid? userId = this.GetUserId();
+
+            if (userId == null)
+            {
+                return Challenge();
+            }
+
+            GetWantedItemDetailsResponseModel? wantedItem =
+                await this.wantedItemService.GetWantedItemDetailsAsync(id);
+
+            if (wantedItem == null)
+            {
+                return NotFound();
+            }
+
+            if (wantedItem.CreatedById != userId.Value
+                && !this.IsPrivilegedUser())
+            {
+                return Forbid();
+            }
+
+            return View(wantedItem);
+        }
+
+        [HttpPost]
+        [ActionName("Delete")]
+        public async Task<IActionResult> DeleteConfirmed([FromRoute] Guid id)
+        {
+            Guid? userId = this.GetUserId();
+
+            if (userId == null)
+            {
+                return Challenge();
+            }
+
+            WantedItemServiceStatus status =
+                await this.wantedItemService.DeleteWantedItemAsync(
+                    id,
+                    userId.Value,
+                    this.IsPrivilegedUser());
+
+            switch (status)
+            {
+                case WantedItemServiceStatus.Success:
+                    return RedirectToAction(nameof(Index));
+
+                case WantedItemServiceStatus.WantedItemNotFound:
+                    return NotFound();
+
+                case WantedItemServiceStatus.Forbidden:
+                    return Forbid();
+
+                default:
+                    TempData["ErrorMessage"] =
+                        "Unable to delete the listing. Please try again.";
+
+                    return RedirectToAction(nameof(Delete), new { id });
+            }
+
+        }
+
 
 
         private async Task<IActionResult> RedisplayEditFormAsync(
@@ -380,6 +444,12 @@
             ModelState.Remove(nameof(inputModel.ImageOrder));
 
             return View("Edit", inputModel);
+        }
+
+        private bool IsPrivilegedUser()
+        {
+            return User.IsInRole("Admin")
+                || User.IsInRole("Moderator");
         }
 
     }

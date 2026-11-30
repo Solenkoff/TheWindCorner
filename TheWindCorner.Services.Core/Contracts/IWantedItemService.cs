@@ -2,6 +2,7 @@
 {
     using TheWindCorner.Services.Core.Data.WantedItem.Request;
     using TheWindCorner.Services.Core.Data.WantedItem.Response;
+    using TheWindCorner.Services.Core.Data.WantedItem.Enums;
 
 
     public interface IWantedItemService
@@ -15,6 +16,11 @@
         Task<GetWantedItemForEditResponseModel> GetWantedItemForEditAsync(Guid id, Guid userId);
 
         Task<EditWantedItemResponseModel> EditWantedItemAsync(EditWantedItemRequestModel request);
+
+        Task<WantedItemServiceStatus> DeleteWantedItemAsync(
+            Guid id,
+            Guid userId,
+            bool isPrivilegedUser);
 
 
     }
