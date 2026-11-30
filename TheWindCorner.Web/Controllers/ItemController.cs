@@ -247,7 +247,7 @@
         }
 
         [HttpPost]
-        public async Task<IActionResult> Edit(Guid id, ItemFormInputModel inputModel)
+        public async Task<IActionResult> Edit([FromRoute] Guid id, ItemFormInputModel inputModel)
         {
             if (inputModel.Id != id)
             {

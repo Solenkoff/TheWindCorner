@@ -137,7 +137,18 @@
                accept="@string.Join(",", AllowedExtensions)"
                class="visually-hidden" />
 
-        <div id="image-order-inputs"></div>
+        <div id="image-order-inputs">
+            @foreach (var image in Model.ExistingImages ?? new())
+            {
+                <input type="hidden"
+                       name="ExistingImageIds"
+                       value="@image.Id" />
+
+                <input type="hidden"
+                       name="ImageOrder"
+                       value="@($"existing:{image.Id}")" />
+            }
+        </div>
 
         <script type="application/json" id="existing-images">
             @Html.Raw(JsonSerializer.Serialize(
