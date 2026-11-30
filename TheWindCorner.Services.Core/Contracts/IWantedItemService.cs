@@ -10,8 +10,11 @@
 
         Task<GetWantedItemDetailsResponseModel?> GetWantedItemDetailsAsync(Guid id);
 
-        Task<CreateWantedItemResponseModel> CreateWantedItemAsync(
-            CreateWantedItemRequestModel request);
+        Task<CreateWantedItemResponseModel> CreateWantedItemAsync(CreateWantedItemRequestModel request);
+
+        Task<GetWantedItemForEditResponseModel> GetWantedItemForEditAsync(Guid id, Guid userId);
+
+        Task<EditWantedItemResponseModel> EditWantedItemAsync(EditWantedItemRequestModel request);
 
 
     }
