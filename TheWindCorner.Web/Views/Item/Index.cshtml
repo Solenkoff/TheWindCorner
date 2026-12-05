@@ -56,5 +56,22 @@
             </div>
         }
 
+        @if (Model.Pagination.TotalItems > 0)
+        {
+            <p class="text-center text-muted small mt-4 mb-0">
+                Showing
+                @((Model.Pagination.CurrentPage - 1)
+                            * Model.Pagination.PageSize + 1)
+                                                            –
+                @(Math.Min(
+                            (long)Model.Pagination.CurrentPage
+                            * Model.Pagination.PageSize,
+                            Model.Pagination.TotalItems))
+            of @Model.Pagination.TotalItems listings
+        </p>
+                }
+
+        <partial name="_Pagination" model="Model.Pagination" />
+
     </div>
 </section>
