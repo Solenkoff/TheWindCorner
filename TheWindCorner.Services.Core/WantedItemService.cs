@@ -12,10 +12,12 @@
     using TheWindCorner.Services.Core.Data.WantedItem.Request;
     using TheWindCorner.Services.Core.Data.WantedItem.Response;
     using TheWindCorner.Services.Core.Data.Shared.Enums;
+    using TheWindCorner.Services.Core.Data.Shared.Response;
     using TheWindCorner.Services.Core.Data.Shared.Contracts;
     using TheWindCorner.Services.Core.Data.Shared.Utilities;
     using TheWindCorner.Services.Common.Utilities;
 
+    using static TheWindCorner.Common.PaginationConstants;
     using static TheWindCorner.Common.InputValidationConstants.Image;
 
     public class WantedItemService : IWantedItemService
@@ -39,34 +41,50 @@
         }
 
 
-        public async Task<IEnumerable<GetAllWantedItemsResponseModel>>
-            GetAllWantedItemsAsync()
+        public async Task<PagedResult<GetAllWantedItemsResponseModel>> 
+            GetAllWantedItemsAsync(int page = DefaultPage)
         {
+            IQueryable<WantedItem> wantedItems = this.wantedItemRepository
+                .AllAsNoTracking();
+
+            int totalItems = await wantedItems.CountAsync();
+
+            int totalPages = (int)Math.Ceiling((double)totalItems / DefaultPageSize);
+
+            page = Math.Clamp(page, DefaultPage, Math.Max(DefaultPage, totalPages));
+
             IQueryable<Image> images = this.imageRepository
                 .AllAsNoTracking()
                 .Where(img => img.EntityType == ImageEntityType.WantedItem
-                    && img.DisplayOrder == 0);
+                           && img.DisplayOrder == 0);
 
-            IEnumerable<GetAllWantedItemsResponseModel> result =
-                await this.wantedItemRepository
-                    .AllAsNoTracking()
-                    .OrderBy(wi => wi.IsFulfilled)
-                    .ThenByDescending(wi => wi.DateAdded)
-                    .Select(wi => new GetAllWantedItemsResponseModel
-                    {
-                        Id = wi.Id,
-                        Category = wi.Category.ToString(),
-                        Title = wi.Title,
-                        DateAdded = wi.DateAdded,
-                        IsFulfilled = wi.IsFulfilled,
-                        ImagePath = images
-                            .Where(img => img.EntityId == wi.Id)
-                            .Select(img => img.Path)
-                            .FirstOrDefault()
-                    })
-                    .ToListAsync();
+            List<GetAllWantedItemsResponseModel> result = await wantedItems
+                .OrderBy(wi => wi.IsFulfilled)
+                .ThenByDescending(wi => wi.DateAdded)
+                .ThenBy(wi => wi.Id)
+                .Skip((page - 1) * DefaultPageSize)
+                .Take(DefaultPageSize)
+                .Select(wi => new GetAllWantedItemsResponseModel
+                {
+                    Id = wi.Id,
+                    Category = wi.Category.ToString(),
+                    Title = wi.Title,
+                    DateAdded = wi.DateAdded,
+                    IsFulfilled = wi.IsFulfilled,
+                    ImagePath = images
+                        .Where(img => img.EntityId == wi.Id)
+                        .Select(img => img.Path)
+                        .FirstOrDefault()
+                })
+                .ToListAsync();
 
-            return result;
+            return new PagedResult<GetAllWantedItemsResponseModel>
+            {
+                Items = result,
+                CurrentPage = page,
+                PageSize = DefaultPageSize,
+                TotalItems = totalItems
+            };
         }
 
         public async Task<GetWantedItemDetailsResponseModel?> GetWantedItemDetailsAsync(

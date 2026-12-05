@@ -3,11 +3,13 @@
     using TheWindCorner.Services.Core.Data.WantedItem.Request;
     using TheWindCorner.Services.Core.Data.WantedItem.Response;
     using TheWindCorner.Services.Core.Data.WantedItem.Enums;
+    using TheWindCorner.Services.Core.Data.Shared.Response;
 
+    using static TheWindCorner.Common.PaginationConstants;
 
     public interface IWantedItemService
     {
-        Task<IEnumerable<GetAllWantedItemsResponseModel>> GetAllWantedItemsAsync();
+        Task<PagedResult<GetAllWantedItemsResponseModel>> GetAllWantedItemsAsync(int page = DefaultPage);
 
         Task<GetWantedItemDetailsResponseModel?> GetWantedItemDetailsAsync(Guid id);
 

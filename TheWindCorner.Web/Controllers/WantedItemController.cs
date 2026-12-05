@@ -11,7 +11,9 @@
     using TheWindCorner.Services.Core.Data.WantedItem.Request;
     using TheWindCorner.Services.Core.Data.WantedItem.Response;
     using TheWindCorner.Services.Core.Data.Shared.Request;
+    using TheWindCorner.Services.Core.Data.Shared.Response;
 
+    using static TheWindCorner.Common.PaginationConstants;
     using static TheWindCorner.Common.InputValidationMessages.WantedItem;
 
     public class WantedItemController : BaseController
@@ -25,14 +27,14 @@
 
         [HttpGet]
         [AllowAnonymous]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int page = DefaultPage)
         {
-            IEnumerable<GetAllWantedItemsResponseModel> items =
-                await this.wantedItemService.GetAllWantedItemsAsync();
+            PagedResult<GetAllWantedItemsResponseModel> result =
+                await this.wantedItemService.GetAllWantedItemsAsync(page);
 
-            WantedItemCatalogViewModel viewModel = new WantedItemCatalogViewModel
+            WantedItemCatalogViewModel viewModrl = new WantedItemCatalogViewModel
             {
-                Items = items.Select(wi => new WantedItemCardViewModel
+                Items = result.Items.Select(wi => new WantedItemCardViewModel
                 {
                     Id = wi.Id,
                     Category = wi.Category,
@@ -42,10 +44,17 @@
                         : wi.ImagePath,
                     DateAdded = wi.DateAdded.ToString("dd.MM.yyyy"),
                     IsFulfilled = wi.IsFulfilled
-                }).ToList()
+                }).ToList(),
+
+                Pagination = new PaginationViewModel
+                {
+                    CurrentPage = result.CurrentPage,
+                    PageSize = result.PageSize,
+                    TotalItems = result.TotalItems
+                }
             };
 
-            return View(viewModel);
+            return View(viewModrl);
         }
 
         [HttpGet]

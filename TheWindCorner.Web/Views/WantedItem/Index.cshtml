@@ -33,7 +33,7 @@
         @if (Model.Items.Any())
         {
             <div class="row row-cols-1 row-cols-sm-2
-                                row-cols-lg-3 row-cols-xl-4 g-4">
+                                    row-cols-lg-3 row-cols-xl-4 g-4">
 
                 @foreach (var item in Model.Items)
                 {
@@ -52,6 +52,23 @@
                 <p>There are currently no wanted listings to display.</p>
             </div>
         }
+
+        @if (Model.Pagination.TotalItems > 0)
+        {
+            <p class="text-center text-muted small mt-4 mb-0">
+                Showing
+                @((Model.Pagination.CurrentPage - 1)
+                            * Model.Pagination.PageSize + 1)
+                                                            –
+                @(Math.Min(
+                    (long)Model.Pagination.CurrentPage 
+                    * Model.Pagination.PageSize,
+                    Model.Pagination.TotalItems))
+                of @Model.Pagination.TotalItems listings
+        </p>
+        }
+
+        <partial name="_Pagination" model="Model.Pagination" />
 
     </div>
 
