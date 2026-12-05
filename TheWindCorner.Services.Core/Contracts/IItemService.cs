@@ -3,11 +3,15 @@
     using TheWindCorner.Services.Core.Data.Item.Enums;
     using TheWindCorner.Services.Core.Data.Item.Request;
     using TheWindCorner.Services.Core.Data.Item.Response;
+    using TheWindCorner.Services.Core.Data.Shared.Response;
+
+    using static TheWindCorner.Common.PaginationConstants;
 
     public interface IItemService
     {
-        Task<IEnumerable<GetAllItemsResponseModel>> GetAllItemsAsync(
-            string? category = null);
+        Task<PagedResult<GetAllItemsResponseModel>> GetAllItemsAsync(
+            string? category = null, 
+            int page = DefaultPage);
 
         Task<GetItemDetailsResponseModel?> GetItemDetailsAsync(Guid id);
 

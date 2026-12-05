@@ -16,7 +16,10 @@
     using TheWindCorner.Services.Core.Data.Shared.Contracts;
     using TheWindCorner.Services.Core.Data.Shared.Utilities;
     using TheWindCorner.Services.Core.Data.Shared.Enums;
+    using TheWindCorner.Services.Core.Data.Shared.Response;
     using TheWindCorner.Services.Common.Utilities;
+
+    using static TheWindCorner.Common.PaginationConstants;
 
     using static TheWindCorner.Common.InputValidationConstants.Image;
 
@@ -40,8 +43,9 @@
         }
 
 
-        public async Task<IEnumerable<GetAllItemsResponseModel>> GetAllItemsAsync(
-            string? category = null)
+        public async Task<PagedResult<GetAllItemsResponseModel>> GetAllItemsAsync(
+            string? category = null, 
+            int page = DefaultPage)
         {
             IQueryable<Item> items = this.itemRepository
                 .AllAsNoTracking();
@@ -52,20 +56,35 @@
                     || !Enum.IsDefined(parsedCategory)
                     || parsedCategory == Category.Unknown)
                 {
-                    return Array.Empty<GetAllItemsResponseModel>();
+                    return new PagedResult<GetAllItemsResponseModel>
+                    {
+                        CurrentPage = DefaultPage,
+                        PageSize = DefaultPageSize,
+                        TotalItems = 0
+                    };
                 }
 
                 items = items.Where(i => i.Category == parsedCategory);
             }
 
+            int totalItems = await items.CountAsync();
+
+            int totalPages = (int)Math.Ceiling(
+                (double)totalItems / DefaultPageSize);
+
+            page = Math.Clamp(page, DefaultPage, Math.Max(DefaultPage, totalPages));
+
             IQueryable<Image> images = this.imageRepository
                 .AllAsNoTracking()
                 .Where(img => img.EntityType == ImageEntityType.Item
-                    && img.DisplayOrder == 0);
+                           && img.DisplayOrder == 0);
 
-            IEnumerable<GetAllItemsResponseModel> result = await items
+            List<GetAllItemsResponseModel> result = await items
                 .OrderBy(i => i.IsSold)
                 .ThenByDescending(i => i.DateAdded)
+                .ThenBy(i => i.Id)
+                .Skip((page - 1) * DefaultPageSize)
+                .Take(DefaultPageSize)
                 .Select(i => new GetAllItemsResponseModel
                 {
                     Id = i.Id,
@@ -80,7 +99,14 @@
                 })
                 .ToListAsync();
 
-            return result;
+            return new PagedResult<GetAllItemsResponseModel>
+            {
+                Items = result,
+                CurrentPage = page,
+                PageSize = DefaultPageSize,
+                TotalItems = totalItems
+            };
+
         }
 
         public async Task<GetItemDetailsResponseModel?> GetItemDetailsAsync(Guid id)

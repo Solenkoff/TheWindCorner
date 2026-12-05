@@ -10,6 +10,9 @@
     using TheWindCorner.Services.Core.Data.Item.Request;
     using TheWindCorner.Services.Core.Data.Item.Response;
     using TheWindCorner.Services.Core.Data.Shared.Request;
+    using TheWindCorner.Services.Core.Data.Shared.Response;
+
+    using static TheWindCorner.Common.PaginationConstants;
 
     public class ItemController : BaseController
     {
@@ -22,26 +25,39 @@
 
         [HttpGet]
         [AllowAnonymous]
-        public async Task<IActionResult> Index(string? category)
+        public async Task<IActionResult> Index(string? category, int page = DefaultPage)
         {
-            IEnumerable<GetAllItemsResponseModel> items =
-                await this.itemService.GetAllItemsAsync(category);
+            PagedResult<GetAllItemsResponseModel> result =
+                await this.itemService.GetAllItemsAsync(category, page);
 
             ItemCatalogViewModel viewModel = new ItemCatalogViewModel
             {
                 Category = category,
-                Items = items.Select(i => new ItemCardViewModel
+
+                Items = result.Items.Select(i => new ItemCardViewModel
                 {
                     Id = i.Id,
                     Title = i.Title,
                     Price = i.Price.ToString("F0"),
-                    ImagePath = string.IsNullOrWhiteSpace(i.ImagePath) 
-                        ? "/images/no-image-provided.png" 
+                    ImagePath = string.IsNullOrWhiteSpace(i.ImagePath)
+                        ? "/images/no-image-provided.png"
                         : i.ImagePath,
                     DateAdded = i.DateAdded.ToString("dd.MM.yyyy"),
                     IsSold = i.IsSold
-                }).ToList()
+                }).ToList(),
+
+                Pagination = new PaginationViewModel
+                {
+                    CurrentPage = result.CurrentPage,
+                    PageSize = result.PageSize,
+                    TotalItems = result.TotalItems
+                }
             };
+
+            if (!string.IsNullOrWhiteSpace(category))
+            {
+                viewModel.Pagination.RouteValues["category"] = category;
+            }
 
             return View(viewModel);
         }
