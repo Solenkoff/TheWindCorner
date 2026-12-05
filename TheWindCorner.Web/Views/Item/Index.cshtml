@@ -27,6 +27,18 @@
             <p>Find your next piece of equipment.</p>
         </div>
 
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="d-flex justify-content-end mb-4">
+                <a asp-controller="Item"
+                   asp-action="Create"
+                   class="btn btn-primary">
+                    <i class="bi bi-plus-lg"></i>
+                    Post a listing
+                </a>
+            </div>
+        }
+
         @if (Model.Items.Any())
         {
             <div class="row row-cols-1 row-cols-sm-2
