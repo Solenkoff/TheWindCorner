@@ -1,0 +1,120 @@
+﻿@using TheWindCorner.Web.Areas.Admin.ViewModels
+@using static TheWindCorner.Common.RoleConstants
+
+@model IEnumerable<UserManagementEntryViewModel>
+
+@{
+    ViewData["Title"] = "User management";
+
+    string[] applicationRoles =
+    {
+        UserRoleName,
+        ModeratorRoleName,
+        AdminRoleName
+    };
+}
+
+<section class="py-5">
+    <div class="container">
+
+        <div class="section-title text-center mb-4">
+            <h2>User management</h2>
+            <p>Manage registered users and their roles.</p>
+        </div>
+
+        <div class="mb-4">
+            <a asp-area="Admin"
+               asp-controller="Home"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i>
+                Back to Administration
+            </a>
+        </div>
+
+        @if (TempData["SuccessMessage"] is string successMessage)
+        {
+            <div class="alert alert-success" role="alert">
+                @successMessage
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] is string errorMessage)
+        {
+            <div class="alert alert-danger" role="alert">
+                @errorMessage
+            </div>
+        }
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Current role</th>
+                        <th>Change role</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr>
+                            <td>@user.UserName</td>
+
+                            <td>@user.Email</td>
+
+                            <td>
+                                @string.Join(", ", user.Roles)
+                            </td>
+
+                            <td>
+                                @if (user.IsCurrentUser)
+                                {
+                                    <span class="text-muted">
+                                        Current account
+                                    </span>
+                                }
+                                else
+                                {
+                                    <form asp-area="Admin"
+                                          asp-controller="UserManagement"
+                                          asp-action="ChangeRole"
+                                          method="post"
+                                          class="d-flex gap-2">
+
+                                        <input type="hidden"
+                                               name="userId"
+                                               value="@user.Id" />
+
+                                        <select name="roleName"
+                                                class="form-select form-select-sm"
+                                                aria-label="Role for @user.UserName">
+
+                                            @foreach (string role in applicationRoles)
+                                            {
+                                                <option value="@role"
+                                                        selected="@(user.Roles.Contains(role) ? "selected" : null)">
+                                                    @role
+                                                </option>
+                                            }
+
+                                        </select>
+
+                                        <button type="submit"
+                                                class="btn btn-primary btn-sm">
+                                            Save
+                                        </button>
+
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</section>

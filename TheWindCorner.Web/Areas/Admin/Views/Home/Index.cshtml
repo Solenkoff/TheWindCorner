@@ -21,9 +21,12 @@
                             <i class="bi bi-people fs-1"></i>
                             <h4 class="mt-3">User management</h4>
                             <p>Manage users and their roles.</p>
-                            <button class="btn btn-secondary" disabled>
-                                Coming soon
-                            </button>
+                            <a asp-area="Admin"
+                               asp-controller="UserManagement"
+                               asp-action="Index"
+                               class="btn btn-primary">
+                                Manage users
+                            </a>
                         </div>
                     </div>
                 </div>
