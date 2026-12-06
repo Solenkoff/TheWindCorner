@@ -1,3 +1,5 @@
+@using static TheWindCorner.Common.RoleConstants
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -53,6 +55,18 @@
         <li><a asp-area="" asp-controller="Spot" asp-action="Index">Spots</a></li>
         <li><a asp-area="" asp-controller="Event" asp-action="Index">Events</a></li>
         <li><a asp-area="" asp-controller="Blog" asp-action="Index">Blog</a></li>
+        @if (User.IsInRole(AdminRoleName) || User.IsInRole(ModeratorRoleName))
+        {
+            <li>
+                <a asp-area="Admin"
+                   asp-controller="Home"
+                   asp-action="Index"
+                   class="nav-link">
+                      <i class="bi bi-gear"></i>
+                   Administration
+                </a>
+            </li>
+        }
       </ul>
       <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
     </nav>
