@@ -9,7 +9,7 @@ namespace TheWindCorner.Web
     using TheWindCorner.Web.ViewModels;
     using TheWindCorner.Services.AutoMapping;
 
-    
+
     public class Program
     {
         public static async Task Main(string[] args)
@@ -41,6 +41,7 @@ namespace TheWindCorner.Web
 
             WebApplication app = builder.Build();
 
+            await app.SeedIdentityAsync();
 
             await app.SeedDemoDataAsync();
 
@@ -74,5 +75,7 @@ namespace TheWindCorner.Web
 
             app.Run();
         }
+
+
     }
 }
