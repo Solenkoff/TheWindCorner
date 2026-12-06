@@ -13,6 +13,7 @@
     using TheWindCorner.Services.Core.Data.Shared.Request;
     using TheWindCorner.Services.Core.Data.Shared.Response;
 
+    using static TheWindCorner.Common.RoleConstants;
     using static TheWindCorner.Common.PaginationConstants;
     using static TheWindCorner.Common.InputValidationMessages.WantedItem;
 
@@ -525,9 +526,10 @@
 
         private bool IsPrivilegedUser()
         {
-            return User.IsInRole("Admin")
-                || User.IsInRole("Moderator");
+            return User.IsInRole(AdminRoleName) ||
+                   User.IsInRole(ModeratorRoleName);
         }
+
 
     }
 }
