@@ -45,6 +45,8 @@ namespace TheWindCorner.Web
 
             await app.SeedDemoDataAsync();
 
+            await app.SeedDefaultUserRolesAsync();
+
             AutoMapperConfig.RegisterMappings(typeof(ErrorViewModel).Assembly);
 
             // Configure the HTTP request pipeline.

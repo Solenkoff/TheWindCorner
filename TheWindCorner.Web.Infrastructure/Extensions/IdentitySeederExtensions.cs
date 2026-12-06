@@ -36,5 +36,13 @@
 
         }
 
+        public static async Task SeedDefaultUserRolesAsync(this WebApplication app)
+        {
+            using IServiceScope scope = app.Services.CreateScope();
+
+            await IdentitySeeder.SeedDefaultUserRolesAsync(
+                scope.ServiceProvider);
+        }
+
     }
 }

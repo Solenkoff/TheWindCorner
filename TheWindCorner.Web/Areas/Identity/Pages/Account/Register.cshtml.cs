@@ -11,6 +11,7 @@ using static TheWindCorner.Data.Common.EntityValidationConstants.User;
 using static TheWindCorner.Data.Common.EntityValidationMessages.User;
 using static TheWindCorner.Common.InputValidationConstants.User;
 using static TheWindCorner.Common.InputValidationMessages.User;
+using static TheWindCorner.Common.RoleConstants;
 
 namespace TheWindCorner.Web.Areas.Identity.Pages.Account
 {
@@ -118,6 +119,28 @@ namespace TheWindCorner.Web.Areas.Identity.Pages.Account
 
                 if (result.Succeeded)
                 {
+                    IdentityResult roleResult = 
+                        await _userManager.AddToRoleAsync(user, UserRoleName);
+
+                    if (!roleResult.Succeeded)
+                    {
+                        IdentityResult deleteResult =
+                            await _userManager.DeleteAsync(user);
+
+                        if (!deleteResult.Succeeded)
+                        {
+                            _logger.LogError(
+                                "Failed to roll back registration for user {UserId}.",
+                                user.Id);
+                        }
+
+                        ModelState.AddModelError(
+                            string.Empty,
+                            "Registration could not be completed. Please try again.");
+
+                        return Page();
+                    }
+
                     _logger.LogInformation("User created a new account with password.");
 
                     var userId = await _userManager.GetUserIdAsync(user);

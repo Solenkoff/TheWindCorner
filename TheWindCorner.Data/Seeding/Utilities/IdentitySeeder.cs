@@ -1,5 +1,6 @@
 ﻿namespace TheWindCorner.Data.Seeding.Utilities
 {
+    using Microsoft.EntityFrameworkCore;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.Extensions.DependencyInjection;
 
@@ -77,6 +78,33 @@
                 EnsureSuccess(result, "Assign administrstor role");
             }
         }
+
+        public static async Task SeedDefaultUserRolesAsync(IServiceProvider serviceProvider)
+        {
+            UserManager<ApplicationUser> userManager = 
+                serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
+            List<ApplicationUser> users = await userManager.Users
+                .Where(u => !u.IsDeleted)
+                .ToListAsync();
+
+            foreach (ApplicationUser user in users)
+            {
+                IList<string> roles = await userManager.GetRolesAsync(user);
+
+                if (roles.Count > 0)
+                {
+                    continue;
+                }
+
+                IdentityResult result = await userManager.AddToRoleAsync(user, UserRoleName);
+
+                EnsureSuccess(
+                    result,
+                    $"Assign default role to user '{user.UserName}'");
+            }
+        }
+
 
         private static void EnsureSuccess(IdentityResult result, string operation)
         {
