@@ -7,6 +7,8 @@
     using TheWindCorner.Data.Models.Entities;
     using TheWindCorner.Data.Models.Enums;
 
+    using static TheWindCorner.Common.RoleConstants;
+
     public static class DemoDataSeeder
     {
         public static async Task SeedAsync(
@@ -19,6 +21,7 @@
             await SeedImagesAsync(dbContext);
             await SeedWantedItemsAsync(dbContext, userManager);
             await SeedWantedItemImagesAsync(dbContext);
+            await SeedEventsAsync(dbContext, userManager);
         }
 
         public static async Task SeedUsersAsync(
@@ -392,6 +395,148 @@
                 DateAdded = DateTime.UtcNow.AddDays(-daysAgo),
                 CreatedById = createdById,
                 IsFulfilled = isFulfilled
+            };
+        }
+
+        public static async Task SeedEventsAsync(
+            ApplicationDbContext dbContext,
+            UserManager<ApplicationUser> userManager)
+        {
+            IList<ApplicationUser> administrators =
+                await userManager.GetUsersInRoleAsync(AdminRoleName);
+
+            ApplicationUser? admin = administrators.FirstOrDefault(u => !u.IsDeleted);
+
+            if (admin == null)
+            {
+                return;
+            }
+
+            foreach (Event windEvent in GetDemoEvents(admin.Id))
+            {
+                bool exists = await dbContext.Events
+                    .IgnoreQueryFilters()
+                    .AnyAsync(e => e.Id == windEvent.Id);
+
+                if (!exists)
+                {
+                    await dbContext.Events.AddAsync(windEvent);
+
+                    string? imagePath = windEvent.Id.ToString() switch
+                    {
+                        "30000000-0000-0000-0000-000000000001"
+                            => "/images/demo/windsurf.png",
+
+                        "30000000-0000-0000-0000-000000000002"
+                            => "/images/demo/kitesurf.png",
+
+                        "30000000-0000-0000-0000-000000000003"
+                            => "/images/demo/wingfoil.png",
+
+                        "30000000-0000-0000-0000-000000000004"
+                            => "/images/demo/windsurf.png",
+
+                        "30000000-0000-0000-0000-000000000006"
+                            => "/images/demo/windsurf.png",
+
+                        _ => null
+                    };
+
+                    if (imagePath != null)
+                    {
+                        await dbContext.Images.AddAsync(new Image
+                        {
+                            EntityType = ImageEntityType.Event,
+                            EntityId = windEvent.Id,
+                            Path = imagePath,
+                            DisplayOrder = 0
+                        });
+                    }
+                }
+
+            }
+
+            await dbContext.SaveChangesAsync();
+
+        }
+
+        private static IEnumerable<Event> GetDemoEvents(Guid adminId)
+        {
+            return new List<Event>
+            {
+                CreateEvent(
+                    1,
+                    "Black Sea Windsurf Weekend",
+                    "Varna, Bulgaria",
+                    "A weekend of windsurfing, equipment demonstrations and community activities.",
+                    14, 16, adminId),
+
+                CreateEvent(
+                    2,
+                    "Summer Kite Festival",
+                    "Burgas, Bulgaria",
+                    "Meet local kitesurfers and enjoy demonstrations and activities on the water.",
+                    30, 32, adminId),
+                
+                CreateEvent(
+                    3,
+                    "Wingfoil Discovery Day",
+                    "Pomorie, Bulgaria",
+                    "Discover wingfoiling and meet experienced riders from the local community.",
+                    45, 46, adminId),
+                
+                CreateEvent(
+                    4,
+                    "Winter Windsurf Gathering",
+                    "Varna, Bulgaria",
+                    "A community gathering for passionate windsurfers and water sports enthusiasts.",
+                    -1, 1, adminId,
+                    EventStatus.Ongoing),
+                
+                CreateEvent(
+                    5,
+                    "Autumn Surf Meeting",
+                    "Sozopol, Bulgaria",
+                    "A friendly meeting of wind sports enthusiasts along the southern Black Sea coast.",
+                    -30, -28, adminId,
+                    EventStatus.Finished),
+
+                CreateEvent(
+                    6,
+                    "Black Sea Freestyle Challenge",
+                    "Nessebar, Bulgaria",
+                    "A freestyle windsurfing event bringing together riders of different experience                 levels.",
+                    20, 22, adminId,
+                    EventStatus.Cancelled)
+
+            };
+        }
+
+        private static Event CreateEvent(
+            int id,
+            string title,
+            string location,
+            string description,
+            int startDays,
+            int endDays,
+            Guid createdById,
+            EventStatus status = EventStatus.Upcoming)
+        {
+            DateTime today = DateTime.UtcNow.Date;
+
+            return new Event
+            {
+                Id = Guid.Parse($"30000000-0000-0000-0000-{id:D12}"),
+                Title = title,
+                Location = location,
+                ShortDescription = description,
+                FullDescription = description +
+                    "\n\nThis is a demonstration event created for TheWindCorner.",
+                Start = today.AddDays(startDays).AddHours(8),
+                End = today.AddDays(endDays).AddHours(16),
+                Status = status,
+                CreatedById = createdById,
+                DateAdded = DateTime.UtcNow
             };
         }
 
