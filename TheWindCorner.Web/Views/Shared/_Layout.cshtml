@@ -104,7 +104,14 @@
               <li><a asp-area="" asp-controller="Item" asp-action="Index">For Sale</a></li>
               <li><a asp-area="" asp-controller="WantedItem" asp-action="Index">Wanted</a></li>
               <li><a asp-area="" asp-controller="Spot" asp-action="Index">Spots</a></li>
-              <li><a asp-area="" asp-controller="Event" asp-action="Index">Events</a></li>
+              <li>
+                  <a class="nav-link" 
+                     asp-area=""
+                     asp-controller="Event"
+                     asp-action="Index">
+                     Events
+                  </a>>
+              </li>
               <li><a asp-area="" asp-controller="Blog" asp-action="Index">Blog</a></li>
             </ul>
           </div>

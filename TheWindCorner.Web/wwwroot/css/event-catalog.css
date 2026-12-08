@@ -1,0 +1,154 @@
+﻿body {
+}
+.event-catalog-section {
+    padding: 60px 0;
+}
+
+.event-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.event-card {
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid rgba(128, 128, 128, 0.18);
+}
+
+.event-card:nth-child(even) {
+    background-color: rgba(128, 128, 128, 0.07);
+}
+
+
+
+.event-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 140px;
+    color: #fff;       
+    background-color: var(--bs-primary);
+    text-align: center;
+    padding: 16px;
+    border-radius: 12px;
+}
+
+.event-date-day {
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.event-date-month {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/*  image   */
+
+.event-card-image {
+    aspect-ratio: 4 / 3;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.event-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/*  comtent */
+
+.event-card-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 10px 0;
+}
+
+.event-card-description {
+    line-height: 1.6;
+    margin-bottom: 16px;
+}
+
+.event-card-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.event-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.9rem;
+}
+
+.event-card-info i {
+    margin-right: 4px;
+}
+
+
+.event-status {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.event-status.upcoming {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
+.event-status.ongoing {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.event-status.finished {
+    background-color: #e5e7eb;
+    color: #374151;
+}
+
+.event-status.cancelled {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+
+
+@media (max-width: 767.98px) {
+    .event-catalog-section {
+        padding: 32px 0;
+    }
+
+    .event-card {
+        padding: 16px;
+    }
+
+    .event-date {
+        flex-direction: row;
+        min-height: auto;
+        gap: 12px;
+    }
+
+    .event-date-day {
+        font-size: 2rem;
+    }
+
+    .event-card-image {
+        aspect-ratio: 16 / 9;
+    }
+
+    .event-card-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

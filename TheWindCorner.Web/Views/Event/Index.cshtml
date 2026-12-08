@@ -1,0 +1,42 @@
+﻿@using TheWindCorner.Web.ViewModels.Event
+@model IEnumerable<EventCardViewModel>
+
+@{
+    ViewData["Title"] = "Events";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/event-catalog.css"
+          asp-append-version="true" />
+}
+
+<section class="event-catalog-section">
+    <div class="container">
+
+        <div class="section-title text-center mb-5">
+            <h2>Events</h2>
+            <p>
+                Discover wind sports events and community gatherings.
+            </p>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="event-list">
+                @foreach (var windEvent in Model)
+                {
+                    <partial name="_EventCard" model="windEvent" />
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <h4>No events available</h4>
+                <p>Check back later for upcoming events.</p>
+            </div>
+        }
+
+    </div>
+</section>
