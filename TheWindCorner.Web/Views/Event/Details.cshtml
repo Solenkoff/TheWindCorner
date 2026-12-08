@@ -1,0 +1,147 @@
+﻿@using TheWindCorner.Web.ViewModels.Event
+@model EventDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+    string statusClass = Model.Status.ToLowerInvariant();
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/image-gallery.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/event-catalog.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/event-details.css"
+          asp-append-version="true" />
+}
+
+<section class="event-details-section">
+    <div class="container">
+
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a asp-area=""
+                       asp-controller="Home"
+                       asp-action="Index">Home</a>
+                </li>
+
+                <li class="breadcrumb-item">
+                    <a asp-area=""
+                       asp-controller="Event"
+                       asp-action="Index">Events</a>
+                </li>
+
+                <li class="breadcrumb-item active"
+                    aria-current="page">
+                    Event details
+                </li>
+            </ol>
+        </nav>
+
+        <div class="event-details-heading mb-4">
+
+            <div class="d-flex align-items-center
+                        justify-content-between flex-wrap gap-3">
+
+                <h1 class="mb-0">@Model.Title</h1>
+
+                <span class="event-status @statusClass">
+                    @Model.Status
+                </span>
+
+            </div>
+
+            <p class="mt-3 mb-0">
+                @Model.ShortDescription
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-12 col-lg-8">
+                <partial name="_ImageGallery"
+                         model="Model.Gallery" />
+            </div>
+
+            <div class="col-12 col-lg-4">
+
+                <div class="event-information">
+
+                    <h4>Event information</h4>
+
+                    <div class="event-information-entry">
+                        <i class="bi bi-geo-alt"></i>
+                        <div>
+                            <strong>Location</strong>
+                            <span>@Model.Location</span>
+                        </div>
+                    </div>
+
+                    <div class="event-information-entry">
+                        <i class="bi bi-calendar-event"></i>
+                        <div>
+                            <strong>Starts</strong>
+                            <span>
+                                @Model.Start.ToString("dd.MM.yyyy HH:mm")
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="event-information-entry">
+                        <i class="bi bi-calendar-check"></i>
+                        <div>
+                            <strong>Ends</strong>
+                            <span>
+                                @Model.End.ToString("dd.MM.yyyy HH:mm")
+                            </span>
+                        </div>
+                    </div>
+
+                    <small class="text-muted">
+                        All times are Bulgarian local time.
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="event-full-description mt-5">
+
+            <h3>About the event</h3>
+
+            <div class="event-description-text">
+                @Model.FullDescription
+            </div>
+
+        </div>
+
+        <div class="mt-4">
+
+            <a asp-area=""
+               asp-controller="Event"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left"></i>
+                Back to Events
+
+            </a>
+
+        </div>
+
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/image-gallery.js"
+            asp-append-version="true"></script>
+}

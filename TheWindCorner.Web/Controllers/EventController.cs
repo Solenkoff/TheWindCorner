@@ -4,7 +4,9 @@
     using Microsoft.AspNetCore.Mvc;
 
     using TheWindCorner.Web.ViewModels.Event;
+    using TheWindCorner.Web.ViewModels.Shared;
     using TheWindCorner.Services.Core.Contracts;
+    using TheWindCorner.Services.Core.Data.Event.Response;
 
     public class EventController : BaseController
     {
@@ -42,6 +44,40 @@
                 .ToList();
 
             return View(modrl);
+
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> Details(Guid id)
+        {
+            GetEventDetailsResponseModel? windEvent =
+                await this.eventService.GetEventDetailsAsync(id);
+
+            if (windEvent == null)
+            {
+                return NotFound();
+            }
+
+            var model = new EventDetailsViewModel
+            {
+                Id = windEvent.Id,
+                Title = windEvent.Title,
+                ShortDescription = windEvent.ShortDescription,
+                FullDescription = windEvent.FullDescription,
+                Location = windEvent.Location,
+                Start = TimeZoneInfo.ConvertTimeFromUtc(windEvent.Start, EventTimeZone),
+                End = TimeZoneInfo.ConvertTimeFromUtc(windEvent.End, EventTimeZone),
+                Status = windEvent.Status,
+                Gallery = new ImageGalleryViewModel
+                {
+                    ImagePaths = windEvent.ImagePaths,
+                    AltText = windEvent.Title,
+                    IsPortrait = false
+                }
+            };
+
+            return View(model);
 
         }
 
