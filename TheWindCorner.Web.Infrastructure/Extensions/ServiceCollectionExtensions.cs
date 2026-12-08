@@ -65,6 +65,8 @@
 
             services.AddScoped<IWantedItemService, WantedItemService>();
 
+            services.AddScoped<IEventService, EventService>();
+
 
             return services;
         }
