@@ -63,5 +63,43 @@
             return events;
         }
 
+        public async Task<GetEventDetailsResponseModel?> GetEventDetailsAsync(Guid id)
+        {
+            DateTime now = DateTime.UtcNow;
+
+            IQueryable<string> imagePaths = this.imageRepository
+                .AllAsNoTracking()
+                .Where(img => img.EntityType == ImageEntityType.Event
+                           && img.EntityId == id)
+                .OrderBy(img => img.DisplayOrder)
+                .Select(img => img.Path);
+
+            GetEventDetailsResponseModel? windEvent =
+                await this.eventRepository
+                    .AllAsNoTracking()
+                    .Where(e => e.Id == id)
+                    .Select(e => new GetEventDetailsResponseModel
+                    {
+                        Id = e.Id,
+                        Title = e.Title,
+                        ShortDescription = e.ShortDescription,
+                        FullDescription = e.FullDescription,
+                        Location = e.Location,
+                        Start = e.Start,
+                        End = e.End,
+                        Status = e.Status == EventStatus.Cancelled
+                            ? nameof(EventStatus.Cancelled)
+                            : e.End <= now
+                                ? nameof(EventStatus.Finished)
+                                : e.Start <= now
+                                    ? nameof(EventStatus.Ongoing)
+                                    : nameof(EventStatus.Upcoming),
+                        ImagePaths = imagePaths.ToList()
+                    })
+                    .FirstOrDefaultAsync();
+
+            return windEvent;
+        }
+
     }
 }

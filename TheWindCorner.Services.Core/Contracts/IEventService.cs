@@ -5,8 +5,9 @@
 
     public interface IEventService
     {
-        Task<IEnumerable<GetAllEventsResponseModel>>
-            GetAllEventsAsync();
+        Task<IEnumerable<GetAllEventsResponseModel>> GetAllEventsAsync();
+
+        Task<GetEventDetailsResponseModel?> GetEventDetailsAsync(Guid id);
 
     }
 
