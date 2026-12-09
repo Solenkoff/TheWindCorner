@@ -1,0 +1,60 @@
+﻿@using TheWindCorner.Services.Core.Data.Event.Response
+@model GetEventDetailsResponseModel
+
+@{
+    ViewData["Title"] = "Delete event";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/item-form.css"
+          asp-append-version="true" />
+}
+
+<section class="item-form-section">
+    <div class="container">
+        <div class="item-form-wrapper">
+
+            <h1 class="mb-4">Delete event</h1>
+
+            @if (TempData["ErrorMessage"] is string errorMessage)
+            {
+                <div class="alert alert-danger" role="alert">
+                    @errorMessage
+                </div>
+            }
+
+            <div class="alert alert-warning" role="alert">
+                Are you sure you want to delete this event?
+                It will no longer be publicly visible.
+            </div>
+
+            <partial name="_EventConfirmation" model="Model" />
+
+            <form asp-area="Admin"
+                  asp-controller="Event"
+                  asp-action="Delete"
+                  asp-route-id="@Model.Id"
+                  method="post">
+
+                <div class="d-flex justify-content-end gap-3">
+
+                    <a asp-area=""
+                       asp-controller="Event"
+                       asp-action="Details"
+                       asp-route-id="@Model.Id"
+                       class="btn btn-outline-secondary">
+                        Go back
+                    </a>
+
+                    <button type="submit" class="btn btn-danger">
+                        Delete event
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</section>

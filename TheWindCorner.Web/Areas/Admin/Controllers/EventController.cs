@@ -216,6 +216,89 @@
                 inputModel, id, userId.Value);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            return await this.ShowConfirmationAsync(id, "Delete");
+        }
+
+        [HttpPost]
+        [ActionName("Delete")]
+        public async Task<IActionResult> DeleteConfirmed([FromRoute] Guid id)
+        {
+            Guid? userId = this.GetUserId();
+
+            if (!userId.HasValue)
+            {
+                return Challenge();
+            }
+
+            EventServiceStatus status =
+                await this.eventService.DeleteEventAsync(id, userId.Value);
+
+            switch (status)
+            {
+                case EventServiceStatus.Success:
+                    return RedirectToAction("Index", "Event", new { area = "" });
+
+                case EventServiceStatus.EventNotFound:
+                    return NotFound();
+
+                case EventServiceStatus.Forbidden:
+                    return Forbid();
+
+                default:
+                    TempData["ErrorMessage"] =
+                        "The event could not be deleted. Please try again.";
+
+                    return RedirectToAction(nameof(Delete), new { id });
+
+            }
+
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Cancel(Guid id)
+        {
+            return await this.ShowConfirmationAsync(id, "Cancel");
+        }
+
+        [HttpPost]
+        [ActionName("Cancel")]
+        public async Task<IActionResult> CancelConfirmed([FromRoute] Guid id)
+        {
+            Guid? userId = this.GetUserId();
+
+            if (!userId.HasValue)
+            {
+                return Challenge();
+            }
+
+            EventServiceStatus status =
+                await this.eventService.CancelEventAsync(id, userId.Value);
+
+            switch (status)
+            {
+                case EventServiceStatus.Success:
+                case EventServiceStatus.InvalidStatus:
+                    return RedirectToAction("Details", "Event", new { area = "", id });
+
+                case EventServiceStatus.EventNotFound:
+                    return NotFound();
+
+                case EventServiceStatus.Forbidden:
+                    return Forbid();
+
+                default:
+                    TempData["ErrorMessage"] =
+                        "The event could not be cancelled. Please try again.";
+
+                    return RedirectToAction(nameof(Cancel), new { id });
+
+            }
+
+        }
+
 
 
         private DateTime? ConvertToUtc(DateTime? value, string propertyName)
@@ -314,6 +397,31 @@
             model.ImageOrder = response.Images
                 .Select(img => $"existing:{img.Id}")
                 .ToList();
+
+        }
+
+        private async Task<IActionResult> ShowConfirmationAsync(Guid id, string viewName)
+        {
+            GetEventDetailsResponseModel? windEvent =
+                await this.eventService.GetEventDetailsAsync(id);
+
+            if (windEvent == null)
+            {
+                return NotFound();
+            }
+
+            if (viewName == "Cancel"
+                && (windEvent.Status == "Cancelled"
+                || windEvent.Status == "Finished"))
+            {
+                return RedirectToAction("Details", "Event", new { area = "", id });
+            }
+
+            windEvent.Start = TimeZoneInfo.ConvertTimeFromUtc(windEvent.Start, EventTimeZone);
+
+            windEvent.End = TimeZoneInfo.ConvertTimeFromUtc(windEvent.End, EventTimeZone);
+
+            return View(viewName, windEvent);
 
         }
 

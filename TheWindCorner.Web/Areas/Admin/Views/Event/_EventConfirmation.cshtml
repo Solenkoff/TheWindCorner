@@ -1,0 +1,46 @@
+﻿@using TheWindCorner.Services.Core.Data.Event.Response
+@model GetEventDetailsResponseModel
+
+@{
+    string imagePath = Model.ImagePaths.FirstOrDefault()
+        ?? "/images/no-image-provided.png";
+}
+
+<div class="border rounded p-3 mb-4">
+
+    <div class="row g-3 align-items-center">
+
+        <div class="col-12 col-md-4">
+
+            <img src="@imagePath"
+                 alt="@Model.Title"
+                 class="img-fluid rounded w-100"
+                 style="aspect-ratio: 4 / 3; object-fit: cover;" />
+
+        </div>
+
+        <div class="col-12 col-md-8">
+
+            <h4>@Model.Title</h4>
+
+            <p class="mb-2">
+                <i class="bi bi-geo-alt"></i>
+                @Model.Location
+            </p>
+
+            <p class="mb-2">
+                <i class="bi bi-calendar-event"></i>
+                @Model.Start.ToString("dd.MM.yyyy HH:mm")
+                –
+                @Model.End.ToString("dd.MM.yyyy HH:mm")
+            </p>
+
+            <p class="mb-0">
+                <strong>Status:</strong> @Model.Status
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
