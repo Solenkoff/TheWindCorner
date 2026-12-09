@@ -1,0 +1,63 @@
+﻿@using TheWindCorner.Web.ViewModels.Event
+@model EventFormInputModel
+
+@{
+    ViewData["Title"] = "Create event";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/item-form.css"
+          asp-append-version="true" />
+}
+
+<section class="item-form-section">
+    <div class="container">
+
+        <div class="item-form-wrapper">
+
+            <h1 class="mb-3">Create event</h1>
+
+            <p class="text-muted mb-4">
+                Fields marked with an asterisk (*) are required.
+            </p>
+
+            <form asp-area="Admin"
+                  asp-controller="Event"
+                  asp-action="Create"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <partial name="_EventForm" model="Model" />
+
+                <div class="d-flex justify-content-end gap-3 mt-4">
+
+                    <a asp-area=""
+                       asp-controller="Event"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        Publish event
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="~/Views/Shared/_ValidationScriptsPartial.cshtml" />
+
+    <script src="~/js/item-form.js"
+            asp-append-version="true"></script>
+}

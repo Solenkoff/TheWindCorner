@@ -1,0 +1,144 @@
+﻿@using System.Text.Json
+@using TheWindCorner.Data.Models.Enums
+@using TheWindCorner.Web.ViewModels.Event
+@using static TheWindCorner.Common.InputValidationConstants.Image
+
+@model EventFormInputModel
+
+<div class="mb-4">
+    <label asp-for="Title" class="form-label required-field"></label>
+    <input asp-for="Title" class="form-control" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+
+<div class="mb-4">
+    <label asp-for="Location" class="form-label required-field"></label>
+    <input asp-for="Location"
+           class="form-control"
+           placeholder="e.g. Varna, Bulgaria" />
+    <span asp-validation-for="Location" class="text-danger"></span>
+</div>
+
+<div class="row mb-4">
+
+    <div class="col-md-6 mb-3 mb-md-0">
+        <label asp-for="Start"
+               class="form-label required-field"></label>
+
+        <input asp-for="Start"
+               type="datetime-local"
+               asp-format="{0:yyyy-MM-ddTHH:mm}"
+               class="form-control" />
+
+        <span asp-validation-for="Start"
+              class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="End"
+               class="form-label required-field"></label>
+
+        <input asp-for="End"
+               type="datetime-local"
+               asp-format="{0:yyyy-MM-ddTHH:mm}"
+               class="form-control" />
+
+        <span asp-validation-for="End"
+              class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <small class="text-muted">
+            Enter all dates and times in Bulgarian local time.
+        </small>
+    </div>
+
+</div>
+
+<div class="mb-4">
+    <label asp-for="ShortDescription"
+           class="form-label required-field"></label>
+
+    <textarea asp-for="ShortDescription"
+              class="form-control"
+              rows="3"></textarea>
+
+    <span asp-validation-for="ShortDescription"
+          class="text-danger"></span>
+</div>
+
+<div class="mb-4">
+    <label asp-for="FullDescription"
+           class="form-label required-field"></label>
+
+    <textarea asp-for="FullDescription"
+              class="form-control"
+              rows="8"></textarea>
+
+    <span asp-validation-for="FullDescription"
+          class="text-danger"></span>
+</div>
+
+<!--  photos -->
+<div class="item-form-group mt-4">
+
+    <h2>Event photos</h2>
+
+    <p class="text-muted">
+        Add up to @ItemMaxImageCount photos.
+        The first photo will be the main listing image.
+    </p>
+
+    <div id="image-uploader"
+         data-max-count="@ItemMaxImageCount"
+         data-max-size="@MaxFileSize"
+         data-allowed-extensions="@string.Join(",", AllowedExtensions)">
+
+        <input asp-for="Images"
+               type="file"
+               multiple
+               accept="@string.Join(",", AllowedExtensions)"
+               class="visually-hidden" />
+
+        <div id="image-order-inputs">
+            @foreach (var imagge in Model.ExistingImages ?? new())
+            {
+                <input type="hidden"
+                       name="ExistingImageIds"
+                       value="@imagge.Id" />
+
+                <input type="hidden"
+                       name="ImageOrder"
+                       value="@($"existing:{imagge.Id}")" />
+            }
+        </div>
+
+        <script type="application/json" id="existing-images">
+            @Html.Raw(JsonSerializer.Serialize(
+                Model.ExistingImages ?? new(), 
+                new JsonSerializerOptions
+                {
+                    PropertyNamingPolicy =JsonNamingPolicy.CamelCase
+                }))
+        </script>
+
+        <div id="image-preview-container"
+             class="item-image-grid">
+        </div>
+
+        <div id="image-upload-error"
+             class="text-danger mt-2"
+             role="alert">
+        </div>
+
+        <span asp-validation-for="Images"
+              class="text-danger"></span>
+
+        <small class="text-muted">
+            JPG, JPEG, PNG or WebP.
+            Maximum @(MaxFileSize / (1024 * 1024)) MB per photo.
+        </small>
+
+    </div>
+
+</div>
