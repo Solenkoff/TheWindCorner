@@ -483,6 +483,78 @@
 
         }
 
+        public async Task<EventServiceStatus> DeleteEventAsync(Guid id, Guid userId)
+        {
+            if (!await this.CanManageEventsAsync(userId))
+            {
+                return EventServiceStatus.Forbidden;
+            }
+
+            Event? windEvent = await this.eventRepository
+                .All()
+                .FirstOrDefaultAsync(e => e.Id == id);
+
+            if (windEvent == null)
+            {
+                return EventServiceStatus.EventNotFound;
+            }
+
+            try
+            {
+                this.eventRepository.SoftDelete(windEvent);
+
+                await this.eventRepository.SaveChangesAsync();
+
+                return EventServiceStatus.Success;
+            }
+            catch
+            {
+                return EventServiceStatus.PersistenceFailed;
+            }
+
+        }
+        public async Task<EventServiceStatus> CancelEventAsync(Guid id, Guid userId)
+        {
+            if (!await this.CanManageEventsAsync(userId))
+            {
+                return EventServiceStatus.Forbidden;
+            }
+
+            Event? windEvent = await this.eventRepository
+                .All()
+                .FirstOrDefaultAsync(e => e.Id == id);
+
+            if (windEvent == null)
+            {
+                return EventServiceStatus.EventNotFound;
+            }
+
+            if (windEvent.Status == EventStatus.Cancelled)
+            {
+                return EventServiceStatus.Success;
+            }
+
+            if (windEvent.End <= DateTime.UtcNow)
+            {
+                return EventServiceStatus.InvalidStatus;
+            }
+
+            try
+            {
+                windEvent.Status = EventStatus.Cancelled;
+
+                await this.eventRepository.SaveChangesAsync();
+
+                return EventServiceStatus.Success;
+            }
+            catch
+            {
+                return EventServiceStatus.PersistenceFailed;
+            }
+
+        }
+
+
 
 
 

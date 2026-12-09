@@ -12,7 +12,8 @@
         ImageUploadFailed = 6,
         PersistenceFailed = 7,
         EventNotFound = 8,
-        Forbidden = 9
+        Forbidden = 9,
+        InvalidStatus = 10
     }
 
 }
