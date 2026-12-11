@@ -2,6 +2,7 @@
 {
     using Microsoft.AspNetCore.Mvc;
 
+    using TheWindCorner.Web.ViewModels.Item;
     using TheWindCorner.Web.ViewModels.BlogPost;
     using TheWindCorner.Services.Core.Contracts;
     using TheWindCorner.Services.Core.Data.BlogPost.Enums;
@@ -28,6 +29,67 @@
         [HttpPost]
         public async Task<IActionResult> Create(BlogPostFormInputModel inputModel)
         {
+            return await this.SaveBlogPostAsync(inputModel, null);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(Guid id)
+        {
+            Guid? userId = this.GetUserId();
+
+            if (!userId.HasValue)
+            {
+                return Challenge();
+            }
+
+            GetBlogPostForEditResponseModel response =
+                await this.blogPostService.GetBlogPostForEditAsync(id, userId.Value);
+
+            switch (response.Status)
+            {
+                case BlogPostServiceStatus.BlogPostNotFound:
+                    return NotFound();
+
+                case BlogPostServiceStatus.Forbidden:
+                    return Forbid();
+
+                case BlogPostServiceStatus.Success:
+                    break;
+
+                default:
+                    return StatusCode(500);
+            }
+
+            var model = new BlogPostFormInputModel
+            {
+                Id = response.Id,
+                Title = response.Title,
+                ShortText = response.ShortText,
+                FullText = response.FullText
+            };
+
+            PopulateExistingImages(model, response);
+
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(
+            [FromRoute] Guid id,
+            BlogPostFormInputModel inputModel)
+        {
+            if (id == Guid.Empty || inputModel.Id != id)
+            {
+                return BadRequest();
+            }
+
+            return await this.SaveBlogPostAsync(inputModel, id);
+        }
+
+        private async Task<IActionResult> SaveBlogPostAsync(
+            BlogPostFormInputModel inputModel,
+            Guid? id)
+        {
             Guid? userId = this.GetUserId();
 
             if (!userId.HasValue)
@@ -37,15 +99,18 @@
 
             if (!ModelState.IsValid)
             {
-                return View(inputModel);
+                return await this.RedisplayFormAsync(inputModel, id, userId.Value);
             }
 
             var request = new SaveBlogPostRequestModel
             {
+                Id = id,
                 UserId = userId.Value,
                 Title = inputModel.Title,
                 ShortText = inputModel.ShortText,
-                FullText = inputModel.FullText
+                FullText = inputModel.FullText,
+                ExistingImageIds = inputModel.ExistingImageIds ?? new(),
+                ImageOrder = inputModel.ImageOrder ?? new()
             };
 
             SaveBlogPostResponseModel response;
@@ -67,13 +132,15 @@
                     }
                 }
 
-                response = await this.blogPostService.CreateBlogPostAsync(request);
+                response = id.HasValue
+                    ? await this.blogPostService.EditBlogPostAsync(request)
+                    : await this.blogPostService.CreateBlogPostAsync(request);
             }
             finally
             {
-                foreach (var imsge in request.Images)
+                foreach (var image in request.Images)
                 {
-                    await imsge.Content.DisposeAsync();
+                    await image.Content.DisposeAsync();
                 }
             }
 
@@ -89,6 +156,10 @@
                             area = "",
                             id = response.BlogPostId
                         });
+
+                case BlogPostServiceStatus.BlogPostNotFound:
+
+                    return NotFound();
 
                 case BlogPostServiceStatus.Forbidden:
 
@@ -114,15 +185,84 @@
 
                     ModelState.AddModelError(
                         string.Empty,
-                        "Unable to publish the article. Please try again.");
+                        "Unable to save the article. Please try again.");
 
                     break;
+            }
 
+            return await this.RedisplayFormAsync(inputModel, id, userId.Value);
+
+        }
+
+
+
+        private async Task<IActionResult> RedisplayFormAsync(
+            BlogPostFormInputModel inputModel,
+            Guid? id,
+            Guid userId)
+        {
+            if (id.HasValue)
+            {
+                GetBlogPostForEditResponseModel response =
+                    await this.blogPostService.GetBlogPostForEditAsync(id.Value, userId);
+
+                switch (response.Status)
+                {
+                    case BlogPostServiceStatus.BlogPostNotFound:
+                        return NotFound();
+
+                    case BlogPostServiceStatus.Forbidden:
+                        return Forbid();
+
+                    case BlogPostServiceStatus.Success:
+                        break;
+
+                    default:
+                        return StatusCode(500);
+                }
+
+                PopulateExistingImages(inputModel, response);
+            }
+            else
+            {
+                inputModel.ExistingImages = new();
+                inputModel.ExistingImageIds = new();
+                inputModel.ImageOrder = new();
             }
 
             inputModel.Images = new();
 
-            return View(inputModel);
+            ModelState.Remove(nameof(inputModel.ExistingImages));
+            ModelState.Remove(nameof(inputModel.ExistingImageIds));
+            ModelState.Remove(nameof(inputModel.ImageOrder));
+
+            return View(
+                id.HasValue ? "Edit" : "Create",
+                inputModel);
+
         }
+
+        private static void PopulateExistingImages(
+            BlogPostFormInputModel model,
+            GetBlogPostForEditResponseModel response)
+        {
+            model.ExistingImages = response.Images
+                .Select(img => new ItemFormImageViewModel
+                {
+                    Id = img.Id,
+                    Path = img.Path
+                })
+                .ToList();
+
+            model.ExistingImageIds = response.Images
+                .Select(img => img.Id)
+                .ToList();
+
+            model.ImageOrder = response.Images
+                .Select(img => $"existing:{img.Id}")
+                .ToList();
+
+        }
+
     }
 }

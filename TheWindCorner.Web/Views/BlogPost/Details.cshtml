@@ -1,4 +1,6 @@
 ﻿@using TheWindCorner.Web.ViewModels.BlogPost
+@using static TheWindCorner.Common.RoleConstants
+
 @model BlogPostDetailsViewModel
 
 @{
@@ -67,6 +69,25 @@
                     </span>
 
                 </div>
+
+                @if (User.IsInRole(AdminRoleName)
+                                || User.IsInRole(ModeratorRoleName))
+                {
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+
+                        <a asp-area="Admin"
+                           asp-controller="BlogPost"
+                           asp-action="Edit"
+                           asp-route-id="@Model.Id"
+                           class="btn btn-outline-primary">
+
+                            <i class="bi bi-pencil"></i>
+                            Edit article
+
+                        </a>
+
+                    </div>
+                }
 
                 <p class="blog-article-intro">
                     @Model.ShortText

@@ -14,6 +14,10 @@
 
         Task<SaveBlogPostResponseModel> CreateBlogPostAsync(SaveBlogPostRequestModel request);
 
+        Task<GetBlogPostForEditResponseModel> GetBlogPostForEditAsync(Guid id, Guid userId);
+
+        Task<SaveBlogPostResponseModel> EditBlogPostAsync(SaveBlogPostRequestModel request);
+
 
     }
 
