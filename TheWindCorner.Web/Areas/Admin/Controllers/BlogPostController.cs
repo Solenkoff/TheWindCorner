@@ -20,6 +20,7 @@
             this.blogPostService = blogPostService;
         }
 
+
         [HttpGet]
         public IActionResult Create()
         {
@@ -85,6 +86,66 @@
 
             return await this.SaveBlogPostAsync(inputModel, id);
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            GetBlogPostDetailsResponseModel? blogPost =
+                await this.blogPostService.GetBlogPostDetailsAsync(id);
+
+            if (blogPost == null)
+            {
+                return NotFound();
+            }
+
+            return View(blogPost);
+        }
+
+        [HttpPost]
+        [ActionName("Delete")]
+        public async Task<IActionResult> DeleteConfirmed([FromRoute] Guid id)
+        {
+            Guid? userId = this.GetUserId();
+
+            if (!userId.HasValue)
+            {
+                return Challenge();
+            }
+
+            BlogPostServiceStatus status =
+                await this.blogPostService.DeleteBlogPostAsync(id, userId.Value);
+
+            switch (status)
+            {
+                case BlogPostServiceStatus.Success:
+
+                    return RedirectToAction(
+                        "Index",
+                        "BlogPost",
+                        new { area = "" });
+
+                case BlogPostServiceStatus.BlogPostNotFound:
+
+                    return NotFound();
+
+                case BlogPostServiceStatus.Forbidden:
+
+                    return Forbid();
+
+                default:
+
+                    TempData["ErrorMessage"] =
+                        "Unable to delete the article. Please try again.";
+
+                    return RedirectToAction(
+                        nameof(Delete),
+                        new { id });
+
+            }
+        }
+
+
+
 
         private async Task<IActionResult> SaveBlogPostAsync(
             BlogPostFormInputModel inputModel,
@@ -193,8 +254,6 @@
             return await this.RedisplayFormAsync(inputModel, id, userId.Value);
 
         }
-
-
 
         private async Task<IActionResult> RedisplayFormAsync(
             BlogPostFormInputModel inputModel,

@@ -18,6 +18,8 @@
 
         Task<SaveBlogPostResponseModel> EditBlogPostAsync(SaveBlogPostRequestModel request);
 
+        Task<BlogPostServiceStatus> DeleteBlogPostAsync(Guid id, Guid userId);
+
 
     }
 

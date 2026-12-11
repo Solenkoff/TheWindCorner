@@ -420,6 +420,37 @@
         }
 
 
+        public async Task<BlogPostServiceStatus> DeleteBlogPostAsync(Guid id, Guid userId)
+        {
+            if (!await this.CanManageBlogPostsAsync(userId))
+            {
+                return BlogPostServiceStatus.Forbidden;
+            }
+
+            BlogPost? blogPost = await this.blogPostRepository
+                .All()
+                .FirstOrDefaultAsync(bp => bp.Id == id);
+
+            if (blogPost == null)
+            {
+                return BlogPostServiceStatus.BlogPostNotFound;
+            }
+
+            try
+            {
+                this.blogPostRepository.SoftDelete(blogPost);
+
+                await this.blogPostRepository.SaveChangesAsync();
+
+                return BlogPostServiceStatus.Success;
+            }
+            catch
+            {
+                return BlogPostServiceStatus.PersistenceFailed;
+            }
+        }
+
+
 
         private async Task<bool> CanManageBlogPostsAsync(Guid userId)
         {
