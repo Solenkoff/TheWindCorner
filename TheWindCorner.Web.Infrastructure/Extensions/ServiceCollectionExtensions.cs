@@ -67,6 +67,8 @@
 
             services.AddScoped<IEventService, EventService>();
 
+            services.AddScoped<IBlogPostService, BlogPostService>();
+
 
             return services;
         }

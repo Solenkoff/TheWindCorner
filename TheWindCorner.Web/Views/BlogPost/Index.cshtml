@@ -1,0 +1,52 @@
+﻿@using TheWindCorner.Web.ViewModels.BlogPost
+@model IEnumerable<BlogPostCardViewModel>
+
+@{
+    ViewData["Title"] = "Blog";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/blog-catalog.css"
+          asp-append-version="true" />
+}
+
+<section class="blog-catalog-section">
+
+    <div class="container">
+
+        <div class="section-title text-center mb-5">
+            <h2>Blog</h2>
+
+            <p>
+                Stories, advice and inspiration from
+                the wind sports community.
+            </p>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="row row-cols-1 row-cols-md-2
+                            row-cols-lg-3 g-4">
+
+                @foreach (var blogPost in Model)
+                {
+                    <div class="col">
+                        <partial name="_BlogPostCard"
+                                 model="blogPost" />
+                    </div>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <h4>No articles yet</h4>
+                <p>Check back soon for new articles.</p>
+            </div>
+        }
+
+    </div>
+
+</section>

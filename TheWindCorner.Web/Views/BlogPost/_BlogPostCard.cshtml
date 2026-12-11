@@ -1,0 +1,46 @@
+﻿@using TheWindCorner.Web.ViewModels.BlogPost
+@model BlogPostCardViewModel
+
+<article class="blog-card">
+
+    <div class="blog-card-image">
+
+        <img src="@Model.ImagePath"
+             alt="@Model.Title"
+             loading="lazy" />
+
+    </div>
+
+    <div class="blog-card-content">
+
+        <div class="blog-card-date">
+            <i class="bi bi-calendar3"></i>
+            @Model.DateAdded
+        </div>
+
+        <h3 class="blog-card-title">
+            @Model.Title
+        </h3>
+
+        <p class="blog-card-summary">
+            @Model.ShortText
+        </p>
+
+        <div class="blog-card-actions">
+
+            <a asp-area=""
+               asp-controller="BlogPost"
+               asp-action="Details"
+               asp-route-id="@Model.Id"
+               class="btn btn-outline-primary">
+
+                Read article
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+        </div>
+
+    </div>
+
+</article>
