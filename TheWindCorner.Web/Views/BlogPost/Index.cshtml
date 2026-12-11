@@ -1,4 +1,6 @@
 ﻿@using TheWindCorner.Web.ViewModels.BlogPost
+@using static TheWindCorner.Common.RoleConstants
+
 @model IEnumerable<BlogPostCardViewModel>
 
 @{
@@ -24,16 +26,31 @@
             </p>
         </div>
 
+        @if (User.IsInRole(AdminRoleName)
+                || User.IsInRole(ModeratorRoleName))
+        {
+            <div class="d-flex justify-content-end mb-4">
+
+                <a asp-area="Admin"
+                   asp-controller="BlogPost"
+                   asp-action="Create"
+                   class="btn btn-primary">
+
+                    <i class="bi bi-plus-lg"></i>
+                    Create article
+                </a>
+
+            </div>
+        }
+
         @if (Model.Any())
         {
-            <div class="row row-cols-1 row-cols-md-2
-                            row-cols-lg-3 g-4">
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
 
                 @foreach (var blogPost in Model)
                 {
                     <div class="col">
-                        <partial name="_BlogPostCard"
-                                 model="blogPost" />
+                        <partial name="_BlogPostCard" model="blogPost" />
                     </div>
                 }
 

@@ -4,12 +4,16 @@
     using TheWindCorner.Services.Core.Data.BlogPost.Request;
     using TheWindCorner.Services.Core.Data.BlogPost.Response;
 
+
     public interface IBlogPostService
     {
 
         Task<IEnumerable<GetAllBlogPostsResponseModel>> GetAllBlogPostsAsync();
 
         Task<GetBlogPostDetailsResponseModel?> GetBlogPostDetailsAsync(Guid id);
+
+        Task<SaveBlogPostResponseModel> CreateBlogPostAsync(SaveBlogPostRequestModel request);
+
 
     }
 
