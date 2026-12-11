@@ -1,0 +1,112 @@
+﻿@using TheWindCorner.Web.ViewModels.BlogPost
+@model BlogPostDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/image-gallery.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/blog-details.css"
+          asp-append-version="true" />
+}
+
+<section class="blog-details-section">
+
+    <div class="container">
+
+        <article class="blog-article">
+
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+
+                    <li class="breadcrumb-item">
+                        <a asp-area=""
+                           asp-controller="Home"
+                           asp-action="Index">
+                            Home
+                        </a>
+                    </li>
+
+                    <li class="breadcrumb-item">
+                        <a asp-area=""
+                           asp-controller="BlogPost"
+                           asp-action="Index">
+                            Blog
+                        </a>
+                    </li>
+
+                    <li class="breadcrumb-item active"
+                        aria-current="page">
+                        Article
+                    </li>
+
+                </ol>
+            </nav>
+
+            <header class="blog-article-header">
+
+                <h1 class="blog-article-title">
+                    @Model.Title
+                </h1>
+
+                <div class="blog-article-meta">
+
+                    <span>
+                        <i class="bi bi-calendar3"></i>
+                        @Model.DateAdded
+                    </span>
+
+                    <span>
+                        <i class="bi bi-person"></i>
+                        @Model.AuthorUserName
+                    </span>
+
+                </div>
+
+                <p class="blog-article-intro">
+                    @Model.ShortText
+                </p>
+
+            </header>
+
+            @if (Model.Gallery.ImagePaths.Any())
+            {
+                <div class="blog-article-gallery">
+
+                    <partial name="_ImageGallery"
+                             model="Model.Gallery" />
+
+                </div>
+            }
+
+            <div class="blog-article-text">@Model.FullText</div>
+
+            <div class="blog-article-footer">
+
+                <a asp-area=""
+                   asp-controller="BlogPost"
+                   asp-action="Index"
+                   class="btn btn-outline-primary">
+
+                    <i class="bi bi-arrow-left"></i>
+                    Back to Blog
+
+                </a>
+
+            </div>
+
+        </article>
+
+    </div>
+
+</section>
+
+@section Scripts {
+    <script src="~/js/image-gallery.js"
+            asp-append-version="true"></script>
+}

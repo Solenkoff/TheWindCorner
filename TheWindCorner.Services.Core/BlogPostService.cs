@@ -48,6 +48,33 @@
             return blogPosts;
         }
 
+        public async Task<GetBlogPostDetailsResponseModel?> GetBlogPostDetailsAsync(Guid id)
+        {
+            IQueryable<string> imagePaths = this.imageRepository
+                .AllAsNoTracking()
+                .Where(img => img.EntityType == ImageEntityType.BlogPost
+                           && img.EntityId == id)
+                .OrderBy(img => img.DisplayOrder)
+                .Select(img => img.Path);
+
+            GetBlogPostDetailsResponseModel? blogPost = await this.blogPostRepository
+                    .AllAsNoTracking()
+                    .Where(bp => bp.Id == id)
+                    .Select(bp => new GetBlogPostDetailsResponseModel
+                    {
+                        Id = bp.Id,
+                        Title = bp.Title,
+                        ShortText = bp.ShortText,
+                        FullText = bp.FullText,
+                        DateAdded = bp.DateAdded,
+                        AuthorUserName = bp.CreatedBy.UserName!,
+                        ImagePaths = imagePaths.ToList()
+                    })
+                    .FirstOrDefaultAsync();
+
+            return blogPost;
+        }
+
 
     }
 }

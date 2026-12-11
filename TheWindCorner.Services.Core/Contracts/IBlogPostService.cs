@@ -9,7 +9,7 @@
 
         Task<IEnumerable<GetAllBlogPostsResponseModel>> GetAllBlogPostsAsync();
 
-        
+        Task<GetBlogPostDetailsResponseModel?> GetBlogPostDetailsAsync(Guid id);
 
     }
 
