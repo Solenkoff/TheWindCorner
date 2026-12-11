@@ -22,6 +22,7 @@
             await SeedWantedItemsAsync(dbContext, userManager);
             await SeedWantedItemImagesAsync(dbContext);
             await SeedEventsAsync(dbContext, userManager);
+            await SeedBlogPostsAsync(dbContext, userManager);
         }
 
         public static async Task SeedUsersAsync(
@@ -238,7 +239,7 @@
                     "Severne Enigma 180-230", "Severne", "Enigma", "180-230 cm",
                     2021, 450, "Carbon boom with normal signs of use.",
                     12, windsurferId),
-                
+
                 CreateItem(2, Category.Kitesurf, ItemType.Kite,
                     "Duotone Evo 9m", "Duotone", "Evo", "9 m²",
                     2023, 1200, "Versatile freeride kite with minimal use.",
@@ -258,7 +259,7 @@
                     "North Navigator Bar", "North", "Navigator", null,
                     2023, 280, "Control bar with lines in good condition.",
                     10, kitesurferId),
-                
+
                 CreateItem(9, Category.Wingfoil, ItemType.Wing,
                     "F-One Strike 5m", "F-One", "Strike", "5 m²",
                     2023, 650, "Lightweight wing without repairs.",
@@ -308,37 +309,37 @@
                     "Looking for a Duotone Super Hero 4.7",
                     "Looking for a 4.7 m² wave sail in good condition, preferably from 2022 or newer.",
                     1, windsurferId),
-                
+
                 CreateWantedItem(2, Category.Windsurf,
                     "Wanted: Freeride board 110-120L",
                     "Looking for a freeride board suitable for intermediate riders. Open to different                 brands.",
                     4, windsurferId),
-                
+
                 CreateWantedItem(3, Category.Windsurf,
                     "Looking for a 430 RDM mast",
                     "Preferably at least 75% carbon, without damage or previous repairs.",
                     2, windsurferId, true),
-                
+
                 CreateWantedItem(4, Category.Kitesurf,
                     "Wanted: Duotone Evo 9m",
                     "Looking for a used Evo kite in good condition. Ideally with a compatible control                 bar.",
                     3, kitesurferId),
-                
+
                 CreateWantedItem(5, Category.Kitesurf,
                     "Looking for a twin-tip board",
                     "Looking for a freeride twin-tip board around 136-140 cm with straps and fins.",
                     7, kitesurferId),
-                
+
                 CreateWantedItem(6, Category.Wingfoil,
                     "Wanted: Wingfoil board around 100L",
                     "Looking for a board between 95 and 110 litres suitable for a progressing rider.",
                     5, windsurferId),
-                
+
                 CreateWantedItem(7, Category.Wingfoil,
                     "Looking for a 5m wing",
                     "Interested in a lightweight wing in good condition without major repairs.",
                     6, kitesurferId, true),
-                
+
                 CreateWantedItem(8, Category.Other,
                     "Wanted: Roof rack pads",
                     "Looking for a pair of roof rack pads for transporting windsurfing equipment.",
@@ -477,14 +478,14 @@
                     "Burgas, Bulgaria",
                     "Meet local kitesurfers and enjoy demonstrations and activities on the water.",
                     30, 32, adminId),
-                
+
                 CreateEvent(
                     3,
                     "Wingfoil Discovery Day",
                     "Pomorie, Bulgaria",
                     "Discover wingfoiling and meet experienced riders from the local community.",
                     45, 46, adminId),
-                
+
                 CreateEvent(
                     4,
                     "Winter Windsurf Gathering",
@@ -492,7 +493,7 @@
                     "A community gathering for passionate windsurfers and water sports enthusiasts.",
                     -1, 1, adminId,
                     EventStatus.Ongoing),
-                
+
                 CreateEvent(
                     5,
                     "Autumn Surf Meeting",
@@ -539,6 +540,201 @@
                 DateAdded = DateTime.UtcNow
             };
         }
+
+
+        private static async Task SeedBlogPostsAsync(
+            ApplicationDbContext dbContext,
+            UserManager<ApplicationUser> userManager)
+        {
+            IList<ApplicationUser> administrators =
+                await userManager.GetUsersInRoleAsync(AdminRoleName);
+
+            ApplicationUser? admin = administrators.FirstOrDefault(u => !u.IsDeleted);
+
+            if (admin == null)
+            {
+                return;
+            }
+
+            var blogPosts = GetDemoBlogPosts(admin.Id);
+
+            foreach (var (blogPost, imagePath) in blogPosts)
+            {
+                bool exists = await dbContext.BlogPosts
+                    .IgnoreQueryFilters()
+                    .AnyAsync(bp => bp.Id == blogPost.Id);
+
+                if (exists)
+                {
+                    continue;
+                }
+
+                await dbContext.BlogPosts.AddAsync(blogPost);
+
+                if (imagePath != null)
+                {
+                    await dbContext.Images.AddAsync(new Image
+                    {
+                        EntityType = ImageEntityType.BlogPost,
+                        EntityId = blogPost.Id,
+                        Path = imagePath,
+                        DisplayOrder = 0
+                    });
+                }
+            }
+
+            await dbContext.SaveChangesAsync();
+        }
+
+        private static List<(BlogPost BlogPost, string? ImagePath)> GetDemoBlogPosts(Guid adminId)
+        {
+            return new()
+            {   
+                (
+                    CreateBlogPost(
+                        1,
+                        "Getting Started with Windsurfing",
+                        "Discover the basics of windsurfing and what equipment you need for your first sessions.",
+                        """
+                        Windsurfing combines balance, wind awareness and
+                        the excitement of moving across the water.
+                
+                        Beginners should consider taking lessons with a
+                        qualified instructor and starting with suitable
+                        beginner equipment.
+                
+                        A stable board and manageable sail can make the
+                        learning process more enjoyable. Always check
+                        local conditions before entering the water.
+                        """,
+                        2,
+                        adminId),
+                    "/images/demo/windsurf.png"
+                ),
+                (
+                    CreateBlogPost(
+                        2,
+                        "Preparing for Your First Kitesurfing Lesson",
+                        "What to consider before beginning your kitesurfing journey.",
+                        """
+                        Kitesurfing is an exciting way to experience
+                        the wind and water.
+                
+                        Professional instruction is essential for learning
+                        kite control, safety procedures and understanding
+                        suitable weather conditions.
+                
+                        Before purchasing equipment, discuss your needs
+                        with a qualified instructor.
+                        """,
+                        5,
+                        adminId),
+                    "/images/demo/kitesurf.png"
+                ),
+                (
+                    CreateBlogPost(
+                        3,
+                        "Discovering the World of Wingfoiling",
+                        "An introduction to one of the most exciting disciplines in wind sports.",
+                        """
+                        Wingfoiling combines a handheld inflatable wing
+                        with a board and hydrofoil.
+                
+                        Learning requires patience, balance and practice.
+                        Suitable equipment and professional guidance
+                        can help beginners develop their skills.
+                
+                        TheWindCorner community provides a place to
+                        discover equipment and connect with other riders.
+                        """,
+                        8,
+                        adminId),
+                    "/images/demo/wingfoil.png"
+                ),
+                (
+                    CreateBlogPost(
+                        4,
+                        "Buying Second-Hand Wind Sports Equipment",
+                        "Useful considerations when choosing pre-owned equipment.",
+                        """
+                        Second-hand equipment can make wind sports
+                        more accessible.
+                
+                        Inspect the condition of the equipment carefully
+                        and ask the seller about its age, previous repairs
+                        and maintenance history.
+                
+                        Choose equipment appropriate for your experience
+                        and seek professional advice when necessary.
+                        """,
+                        12,
+                        adminId),
+                    null
+                ),
+                (
+                    CreateBlogPost(
+                        5,
+                        "Exploring the Bulgarian Black Sea Coast",
+                        "Discover the possibilities for wind sports along the Bulgarian coastline.",
+                        """
+                        The Bulgarian Black Sea coast offers a variety
+                        of locations for outdoor activities and water sports.
+                
+                        Each location has different characteristics,
+                        access restrictions and weather conditions.
+                
+                        Share your experiences with the community and
+                        respect local regulations and other beach users.
+                        """,
+                        16,
+                        adminId),
+                    "/images/demo/windsurf.png"
+                ),
+                (
+                    CreateBlogPost(
+                        6,
+                        "Taking Care of Your Equipment",
+                        "Regular maintenance can help keep your wind sports equipment in good condition.",
+                        """
+                        Follow the manufacturer's recommendations
+                        when cleaning and storing your equipment.
+                
+                        Inspect your gear regularly for signs of damage
+                        and wear. Have safety-critical components
+                        checked by a qualified professional.
+                
+                        Proper maintenance is an important part of
+                        enjoying wind sports responsibly.
+                        """,
+                        20,
+                        adminId),
+                    null
+                )
+            };
+        }
+
+
+        private static BlogPost CreateBlogPost(
+            int id,
+            string title,
+            string shortText,
+            string fullText,
+            int daysAgo,
+            Guid adminId)
+        {
+            return new BlogPost
+            {
+                Id = Guid.Parse(
+                    $"40000000-0000-0000-0000-{id:D12}"),
+
+                Title = title,
+                ShortText = shortText,
+                FullText = fullText,
+                DateAdded = DateTime.UtcNow.AddDays(-daysAgo),
+                CreatedById = adminId
+            };
+        }
+
 
     }
 }
