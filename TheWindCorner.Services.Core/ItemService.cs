@@ -638,6 +638,97 @@
             }
         }
 
+        public async Task<ContactSellerResponseModel> GetContactSellerAsync(Guid itemId, Guid userId)
+        {
+            bool userExists = await this.userRepository
+                .AllAsNoTracking()
+                .AnyAsync(u => u.Id == userId && !u.IsDeleted);
+
+            if (!userExists)
+            {
+                return new ContactSellerResponseModel
+                {
+                    Status = ItemServiceStatus.UserNotFound
+                };
+            }
+
+            var item = await this.itemRepository
+                .AllAsNoTracking()
+                .Where(i => i.Id == itemId)
+                .Select(i => new
+                {
+                    i.Id,
+                    i.Title,
+                    i.IsSold,
+                    i.CreatedById,
+                    SellerUserName = i.CreatedBy.UserName,
+                    SellerIsDeleted = i.CreatedBy.IsDeleted
+                })
+                .FirstOrDefaultAsync();
+
+            if (item == null)
+            {
+                return new ContactSellerResponseModel
+                {
+                    Status = ItemServiceStatus.ItemNotFound
+                };
+            }
+
+            if (item.CreatedById == userId || item.SellerIsDeleted)
+            {
+                return new ContactSellerResponseModel
+                {
+                    Status = ItemServiceStatus.Forbidden
+                };
+            }
+
+            if (item.IsSold)
+            {
+                return new ContactSellerResponseModel
+                {
+                    Status = ItemServiceStatus.ItemSold
+                };
+            }
+
+            return new ContactSellerResponseModel
+            {
+                Status = ItemServiceStatus.Success,
+                ItemId = item.Id,
+                SellerUserName = item.SellerUserName!,
+                Subject = item.Title
+            };
+        }
+
+        public async Task<ItemServiceStatus> ContactSellerAsync(ContactSellerRequestModel request)
+        {
+            if (!BasicModelValidator.IsValid(request))
+            {
+                return ItemServiceStatus.InvalidRequest;
+            }
+
+            if (request.ItemId == Guid.Empty
+                || request.UserId == Guid.Empty
+                || request.Message.Trim().Length < 10)
+            {
+                return ItemServiceStatus.InvalidRequest;
+            }
+
+            ContactSellerResponseModel contact =
+                await this.GetContactSellerAsync(request.ItemId, request.UserId);
+
+            if (contact.Status != ItemServiceStatus.Success)
+            {
+                return contact.Status;
+            }
+
+            // Examination version:
+            // Message delivery is intentionally simulated.
+            // No email is sent and no correspondence is stored.
+
+            return ItemServiceStatus.Success;
+
+        }
+
 
     }
 }

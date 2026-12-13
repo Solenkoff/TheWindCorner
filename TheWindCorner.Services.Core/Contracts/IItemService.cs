@@ -25,5 +25,9 @@
 
         Task<ItemServiceStatus> MarkAsSoldAsync(Guid id, Guid userId);
 
+        Task<ContactSellerResponseModel> GetContactSellerAsync(Guid itemId, Guid userId);
+
+        Task<ItemServiceStatus> ContactSellerAsync(ContactSellerRequestModel request);
+
     }
 }

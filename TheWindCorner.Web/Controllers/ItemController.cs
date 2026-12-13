@@ -507,6 +507,157 @@
             return View(item);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> ContactSeller(Guid id)
+        {
+            Guid? userId = this.GetUserId();
+
+            if (!userId.HasValue)
+            {
+                return Challenge();
+            }
+
+            ContactSellerResponseModel response =
+                await this.itemService.GetContactSellerAsync(id, userId.Value);
+
+            switch (response.Status)
+            {
+                case ItemServiceStatus.ItemNotFound:
+                    return NotFound();
+
+                case ItemServiceStatus.UserNotFound:
+                    return Challenge();
+
+                case ItemServiceStatus.Forbidden:
+                    return Forbid();
+
+                case ItemServiceStatus.ItemSold:
+                    return RedirectToAction(nameof(Details), new { id });
+
+                case ItemServiceStatus.Success:
+                    break;
+
+                default:
+                    return StatusCode(500);
+            }
+
+            var model = new ContactSellerInputModel
+            {
+                ItemId = response.ItemId,
+                SellerUserName = response.SellerUserName,
+                Subject = response.Subject,
+                Message = string.Empty
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ContactSeller(
+            [FromRoute] Guid id,
+            ContactSellerInputModel inputModel)
+        {
+            if (id == Guid.Empty || inputModel.ItemId != id)
+            {
+                return BadRequest();
+            }
+
+            Guid? userId = this.GetUserId();
+
+            if (!userId.HasValue)
+            {
+                return Challenge();
+            }
+
+            if (ModelState.IsValid)
+            {
+                var request = new ContactSellerRequestModel
+                {
+                    ItemId = id,
+                    UserId = userId.Value,
+                    Message = inputModel.Message
+                };
+
+                ItemServiceStatus status = await this.itemService.ContactSellerAsync(request);
+
+                switch (status)
+                {
+                    case ItemServiceStatus.Success:
+
+                        TempData["ContactSuccessMessage"] =
+                            "Message submitted successfully. "
+                            + "This was a simulated message. "
+                            + "No actual email was sent.";
+
+                        return RedirectToAction(
+                            nameof(Details), new { id });
+
+                    case ItemServiceStatus.ItemNotFound:
+
+                        return NotFound();
+
+                    case ItemServiceStatus.UserNotFound:
+
+                        return Challenge();
+
+                    case ItemServiceStatus.Forbidden:
+
+                        return Forbid();
+
+                    case ItemServiceStatus.ItemSold:
+
+                        return RedirectToAction(
+                            nameof(Details), new { id });
+
+                    case ItemServiceStatus.InvalidRequest:
+
+                        ModelState.AddModelError(
+                            nameof(inputModel.Message),
+                            "Please enter a valid message.");
+
+                        break;
+
+                    default:
+
+                        ModelState.AddModelError(
+                            string.Empty,
+                            "Unable to submit the message.");
+
+                        break;
+                }
+            }
+
+            ContactSellerResponseModel response =
+                await this.itemService.GetContactSellerAsync(id, userId.Value);
+
+            switch (response.Status)
+            {
+                case ItemServiceStatus.ItemNotFound:
+                    return NotFound();
+
+                case ItemServiceStatus.UserNotFound:
+                    return Challenge();
+
+                case ItemServiceStatus.Forbidden:
+                    return Forbid();
+
+                case ItemServiceStatus.ItemSold:
+                    return RedirectToAction(nameof(Details), new { id });
+
+                case ItemServiceStatus.Success:
+                    break;
+
+                default:
+                    return StatusCode(500);
+
+            }
+
+            inputModel.SellerUserName = response.SellerUserName;
+            inputModel.Subject = response.Subject;
+
+            return View(inputModel);
+        }
+
 
 
 

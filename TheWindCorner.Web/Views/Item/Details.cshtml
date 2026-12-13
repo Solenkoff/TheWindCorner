@@ -42,6 +42,25 @@
             </ol>
         </nav>
 
+        @if (TempData["ContactSuccessMessage"] is string successMessage)
+        {
+            <div class="alert alert-success
+                    alert-dismissible fade show"
+                 role="alert">
+
+                <i class="bi bi-check-circle me-2"></i>
+
+                @successMessage
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+                </button>
+
+            </div>
+        }
+
         <div class="row g-5">
 
             <div class="col-lg-6">
@@ -127,11 +146,16 @@
                             @if (!Model.IsOwner && !Model.IsSold)
                             {
                                 <div class="d-flex gap-3">
-                                    <button type="button"
-                                            class="btn item-btn-primary flex-fill"
-                                            disabled>
+                                    <a asp-area=""
+                                       asp-controller="Item"
+                                       asp-action="ContactSeller"
+                                       asp-route-id="@Model.Id"
+                                       class="btn btn-primary">
+
+                                        <i class="bi bi-envelope me-1"></i>
                                         Contact seller
-                                    </button>
+
+                                    </a>
 
                                     <button type="button"
                                             class="btn item-btn-outline flex-fill"

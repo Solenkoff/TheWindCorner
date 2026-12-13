@@ -12,7 +12,8 @@
         ImageUploadFailed = 7,
         PersistenceFailed = 8,
         ItemNotFound = 9,
-        Forbidden = 10
+        Forbidden = 10,
+        ItemSold = 11
     }
 
 }
