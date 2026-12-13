@@ -32,3 +32,17 @@
 @media (prefers-reduced-motion: reduce) {
   .category-panel, .category-panel::after, .category-label { transition: none; }
 }
+
+
+/* Home  section  call-to-action  */
+#call-to-action {
+    min-height: 400px;
+    padding: 48px 0;
+    display: flex;
+    align-items: center;
+}
+
+#call-to-action > img {
+    object-fit: fill;
+    object-position: center;
+}

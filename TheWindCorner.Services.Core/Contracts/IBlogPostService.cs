@@ -20,6 +20,8 @@
 
         Task<BlogPostServiceStatus> DeleteBlogPostAsync(Guid id, Guid userId);
 
+        Task<IEnumerable<GetAllBlogPostsResponseModel>> GetLatestBlogPostsAsync();
+
 
     }
 

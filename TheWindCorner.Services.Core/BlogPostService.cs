@@ -419,7 +419,6 @@
 
         }
 
-
         public async Task<BlogPostServiceStatus> DeleteBlogPostAsync(Guid id, Guid userId)
         {
             if (!await this.CanManageBlogPostsAsync(userId))
@@ -448,6 +447,32 @@
             {
                 return BlogPostServiceStatus.PersistenceFailed;
             }
+        }
+
+        public async Task<IEnumerable<GetAllBlogPostsResponseModel>> GetLatestBlogPostsAsync()
+        {
+            IQueryable<Image> images = this.imageRepository
+                .AllAsNoTracking()
+                .Where(img => img.EntityType == ImageEntityType.BlogPost
+                           && img.DisplayOrder == 0);
+
+            return await this.blogPostRepository
+                .AllAsNoTracking()
+                .OrderByDescending(bp => bp.DateAdded)
+                .ThenBy(bp => bp.Id)
+                .Take(3)
+                .Select(bp => new GetAllBlogPostsResponseModel
+                {
+                    Id = bp.Id,
+                    Title = bp.Title,
+                    ShortText = bp.ShortText,
+                    DateAdded = bp.DateAdded,
+                    ImagePath = images
+                        .Where(img => img.EntityId == bp.Id)
+                        .Select(img => img.Path)
+                        .FirstOrDefault()
+                })
+                .ToListAsync();
         }
 
 

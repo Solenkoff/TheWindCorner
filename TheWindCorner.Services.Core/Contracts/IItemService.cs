@@ -37,5 +37,7 @@
 
         Task<PagedResult<GetAllItemsResponseModel>> GetFavoriteItemsAsync(Guid userId, int page = DefaultPage);
 
+        Task<IEnumerable<GetAllItemsResponseModel>> GetLatestItemsAsync();
+
     }
 }

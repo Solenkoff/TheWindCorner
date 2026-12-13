@@ -884,6 +884,35 @@
 
         }
 
+        public async Task<IEnumerable<GetAllItemsResponseModel>> GetLatestItemsAsync()
+        {
+            IQueryable<Image> images = this.imageRepository
+                .AllAsNoTracking()
+                .Where(img => img.EntityType == ImageEntityType.Item
+                           && img.DisplayOrder == 0);
+
+            return await this.itemRepository
+                .AllAsNoTracking()
+                .Where(i => !i.IsSold)
+                .OrderByDescending(i => i.DateAdded)
+                .ThenBy(i => i.Id)
+                .Take(4)
+                .Select(i => new GetAllItemsResponseModel
+                {
+                    Id = i.Id,
+                    Title = i.Title,
+                    Price = i.Price,
+                    DateAdded = i.DateAdded,
+                    IsSold = i.IsSold,
+                    ImagePath = images
+                        .Where(img => img.EntityId == i.Id)
+                        .Select(img => img.Path)
+                        .FirstOrDefault()
+                })
+                .ToListAsync();
+
+        }
+
 
     }
 }
