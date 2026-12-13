@@ -45,12 +45,29 @@
         @if (TempData["ContactSuccessMessage"] is string successMessage)
         {
             <div class="alert alert-success
-                    alert-dismissible fade show"
+                        alert-dismissible fade show"
                  role="alert">
 
                 <i class="bi bi-check-circle me-2"></i>
 
                 @successMessage
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+                </button>
+
+            </div>
+        }
+
+        @if (TempData["FavoriteErrorMessage"] is string favoriteError)
+        {
+            <div class="alert alert-danger
+                        alert-dismissible fade show"
+                 role="alert">
+
+                @favoriteError
 
                 <button type="button"
                         class="btn-close"
@@ -143,25 +160,55 @@
                                 </a>
                             }
 
-                            @if (!Model.IsOwner && !Model.IsSold)
+                            @if (!Model.IsOwner && (!Model.IsSold || Model.IsFavorited))
                             {
-                                <div class="d-flex gap-3">
-                                    <a asp-area=""
-                                       asp-controller="Item"
-                                       asp-action="ContactSeller"
-                                       asp-route-id="@Model.Id"
-                                       class="btn btn-primary">
+                                <div class="row g-3">
+                                    @if (!Model.IsSold)
+                                    {
+                                        <div class="col-12 col-sm-6">
+                                            <a asp-area=""
+                                               asp-controller="Item"
+                                               asp-action="ContactSeller"
+                                               asp-route-id="@Model.Id"
+                                               class="btn item-btn-primary w-100 h-100 d-flex align-items-center justify-content-center">
+                                                <i class="bi bi-envelope me-1"></i>
+                                                Contact seller
+                                            </a>
+                                        </div>
+                                    }
 
-                                        <i class="bi bi-envelope me-1"></i>
-                                        Contact seller
-
-                                    </a>
-
-                                    <button type="button"
-                                            class="btn item-btn-outline flex-fill"
-                                            disabled>
-                                        Add to favorites
-                                    </button>
+                                    <div class="@(Model.IsSold ? "col-12" : "col-12 col-sm-6")">
+                                        @if (Model.IsFavorited)
+                                        {
+                                            <form asp-area=""
+                                                  asp-controller="Item"
+                                                  asp-action="RemoveFromFavorites"
+                                                  asp-route-id="@Model.Id"
+                                                  method="post"
+                                                  class="h-100">
+                                                <button type="submit"
+                                                        class="btn btn-outline-danger w-100 h-100">
+                                                    <i class="bi bi-heart-fill me-1"></i>
+                                                    Remove from favorites
+                                                </button>
+                                            </form>
+                                        }
+                                        else if (!Model.IsSold)
+                                        {
+                                            <form asp-area=""
+                                                  asp-controller="Item"
+                                                  asp-action="AddToFavorites"
+                                                  asp-route-id="@Model.Id"
+                                                  method="post"
+                                                  class="h-100">
+                                                <button type="submit"
+                                                        class="btn item-btn-outline w-100 h-100">
+                                                    <i class="bi bi-heart me-1"></i>
+                                                    Add to favorites
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
                                 </div>
                             }
 

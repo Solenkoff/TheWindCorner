@@ -13,7 +13,8 @@
         PersistenceFailed = 8,
         ItemNotFound = 9,
         Forbidden = 10,
-        ItemSold = 11
+        ItemSold = 11,
+        AlreadyFavorited = 12
     }
 
 }

@@ -102,6 +102,14 @@
                 }
             };
 
+            Guid? userId = this.GetUserId();
+
+            if (userId.HasValue && !viewModel.IsOwner)
+            {
+                viewModel.IsFavorited = await this.itemService
+                    .IsItemFavoritedAsync(id, userId.Value);
+            }
+
             return View(viewModel);
         }
 
@@ -656,6 +664,80 @@
             inputModel.Subject = response.Subject;
 
             return View(inputModel);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AddToFavorites([FromRoute] Guid id)
+        {
+            Guid? userId = this.GetUserId();
+
+            if (!userId.HasValue)
+            {
+                return Challenge();
+            }
+
+            ItemServiceStatus status = await this.itemService
+                .AddToFavoritesAsync(id, userId.Value);
+
+            switch (status)
+            {
+                case ItemServiceStatus.Success:
+                case ItemServiceStatus.AlreadyFavorited:
+                    break;
+
+                case ItemServiceStatus.ItemNotFound:
+                    return NotFound();
+
+                case ItemServiceStatus.UserNotFound:
+                    return Challenge();
+
+                case ItemServiceStatus.Forbidden:
+                    return Forbid();
+
+                case ItemServiceStatus.ItemSold:
+                    TempData["FavoriteErrorMessage"] =
+                        "This equipment has already been sold.";
+                    break;
+
+                default:
+                    TempData["FavoriteErrorMessage"] =
+                        "Unable to add this item to your favorites.";
+                    break;
+            }
+
+            return RedirectToAction(nameof(Details), new { id });
+
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> RemoveFromFavorites([FromRoute] Guid id)
+        {
+            Guid? userId = this.GetUserId();
+
+            if (!userId.HasValue)
+            {
+                return Challenge();
+            }
+
+            ItemServiceStatus status = await this.itemService
+                .RemoveFromFavoritesAsync(id, userId.Value);
+
+            switch (status)
+            {
+                case ItemServiceStatus.Success:
+                    break;
+
+                case ItemServiceStatus.UserNotFound:
+                    return Challenge();
+
+                default:
+                    TempData["FavoriteErrorMessage"] =
+                        "Unable to remove this item from your favorites.";
+                    break;
+            }
+
+            return RedirectToAction(nameof(Details), new { id });
+
         }
 
 

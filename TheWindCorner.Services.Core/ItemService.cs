@@ -29,17 +29,20 @@
         private readonly IRepository<Image, Guid> imageRepository;
         private readonly IRepository<ApplicationUser, Guid> userRepository;
         private readonly IImageStorageService imageStorageService;
+        private readonly IRepository<UserFavoriteItem, (Guid, Guid)> favoriteItemRepository;
 
         public ItemService(
             IRepository<Item, Guid> itemRepository,
             IRepository<Image, Guid> imageRepository,
             IRepository<ApplicationUser, Guid> userRepository,
-            IImageStorageService imageStorageService)
+            IImageStorageService imageStorageService,
+            IRepository<UserFavoriteItem, (Guid, Guid)> favoriteItemRepository)
         {
             this.itemRepository = itemRepository;
             this.imageRepository = imageRepository;
             this.userRepository = userRepository;
             this.imageStorageService = imageStorageService;
+            this.favoriteItemRepository = favoriteItemRepository;
         }
 
 
@@ -726,6 +729,109 @@
             // No email is sent and no correspondence is stored.
 
             return ItemServiceStatus.Success;
+
+        }
+
+        public async Task<bool> IsItemFavoritedAsync(Guid itemId, Guid userId)
+        {
+            return await this.favoriteItemRepository
+                .AllAsNoTracking()
+                .AnyAsync(ufi => ufi.ItemId == itemId
+                              && ufi.UserId == userId);
+
+        }
+
+        public async Task<ItemServiceStatus> AddToFavoritesAsync(Guid itemId, Guid userId)
+        {
+            bool userExists = await this.userRepository
+                .AllAsNoTracking()
+                .AnyAsync(u => u.Id == userId && !u.IsDeleted);
+
+            if (!userExists)
+            {
+                return ItemServiceStatus.UserNotFound;
+            }
+
+            Item? item = await this.itemRepository
+                .AllAsNoTracking()
+                .FirstOrDefaultAsync(i => i.Id == itemId);
+
+            if (item == null)
+            {
+                return ItemServiceStatus.ItemNotFound;
+            }
+
+            if (item.CreatedById == userId)
+            {
+                return ItemServiceStatus.Forbidden;
+            }
+
+            if (item.IsSold)
+            {
+                return ItemServiceStatus.ItemSold;
+            }
+
+            bool alreadyFavorited = await this.IsItemFavoritedAsync(itemId, userId);
+
+            if (alreadyFavorited)
+            {
+                return ItemServiceStatus.AlreadyFavorited;
+            }
+
+            try
+            {
+                var favoriteItem = new UserFavoriteItem
+                {
+                    UserId = userId,
+                    ItemId = itemId,
+                    DateAdded = DateTime.UtcNow
+                };
+
+                await this.favoriteItemRepository.AddAsync(favoriteItem);
+
+                await this.favoriteItemRepository.SaveChangesAsync();
+
+                return ItemServiceStatus.Success;
+            }
+            catch
+            {
+                return ItemServiceStatus.PersistenceFailed;
+            }
+
+        }
+
+        public async Task<ItemServiceStatus> RemoveFromFavoritesAsync(Guid itemId, Guid userId)
+        {
+            bool userExists = await this.userRepository
+                .AllAsNoTracking()
+                .AnyAsync(u => u.Id == userId && !u.IsDeleted);
+
+            if (!userExists)
+            {
+                return ItemServiceStatus.UserNotFound;
+            }
+
+            UserFavoriteItem? favoriteItem =await this.favoriteItemRepository
+                    .FirstOrDefaultAsync(ufi => ufi.ItemId == itemId
+                                             && ufi.UserId == userId);
+
+            if (favoriteItem == null)
+            {
+                return ItemServiceStatus.Success;
+            }
+
+            try
+            {
+                this.favoriteItemRepository.Delete(favoriteItem);
+
+                await this.favoriteItemRepository.SaveChangesAsync();
+
+                return ItemServiceStatus.Success;
+            }
+            catch
+            {
+                return ItemServiceStatus.PersistenceFailed;
+            }
 
         }
 

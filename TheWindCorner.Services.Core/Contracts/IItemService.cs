@@ -29,5 +29,11 @@
 
         Task<ItemServiceStatus> ContactSellerAsync(ContactSellerRequestModel request);
 
+        Task<bool> IsItemFavoritedAsync(Guid itemId, Guid userId);
+
+        Task<ItemServiceStatus> AddToFavoritesAsync(Guid itemId, Guid userId);
+
+        Task<ItemServiceStatus> RemoveFromFavoritesAsync(Guid itemId, Guid userId);
+
     }
 }

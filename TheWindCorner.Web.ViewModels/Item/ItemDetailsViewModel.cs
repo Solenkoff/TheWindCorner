@@ -37,6 +37,8 @@
 
         public bool IsOwner { get; set; }
 
+        public bool IsFavorited { get; set; }
+
         public ImageGalleryViewModel Gallery { get; set; } = new();
 
     }
