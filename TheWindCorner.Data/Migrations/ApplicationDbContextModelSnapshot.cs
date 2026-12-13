@@ -667,6 +667,24 @@ namespace TheWindCorner.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TheWindCorner.Data.Models.Entities.UserFavoriteItem", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ItemId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("DateAdded")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId", "ItemId");
+
+                    b.HasIndex("ItemId");
+
+                    b.ToTable("UserFavoriteItems");
+                });
+
             modelBuilder.Entity("TheWindCorner.Data.Models.Entities.WantedItem", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1008,6 +1026,25 @@ namespace TheWindCorner.Data.Migrations
                     b.Navigation("CreatedBy");
                 });
 
+            modelBuilder.Entity("TheWindCorner.Data.Models.Entities.UserFavoriteItem", b =>
+                {
+                    b.HasOne("TheWindCorner.Data.Models.Entities.Item", "Item")
+                        .WithMany("FavoritedByUsers")
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("TheWindCorner.Data.Models.User.ApplicationUser", "User")
+                        .WithMany("FavoriteItems")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Item");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("TheWindCorner.Data.Models.Entities.WantedItem", b =>
                 {
                     b.HasOne("TheWindCorner.Data.Models.User.ApplicationUser", "CreatedBy")
@@ -1037,6 +1074,8 @@ namespace TheWindCorner.Data.Migrations
             modelBuilder.Entity("TheWindCorner.Data.Models.Entities.Item", b =>
                 {
                     b.Navigation("Comments");
+
+                    b.Navigation("FavoritedByUsers");
                 });
 
             modelBuilder.Entity("TheWindCorner.Data.Models.Entities.Spot", b =>
@@ -1060,6 +1099,8 @@ namespace TheWindCorner.Data.Migrations
                     b.Navigation("BlogPosts");
 
                     b.Navigation("Events");
+
+                    b.Navigation("FavoriteItems");
 
                     b.Navigation("ItemsForSale");
 

@@ -68,6 +68,9 @@
         [Comment("Blog posts created by this user")]
         public virtual ICollection<BlogPost> BlogPosts { get; set; } = new HashSet<BlogPost>();
 
+        [Comment("All favorite items of this user")]
+        public virtual ICollection<UserFavoriteItem> FavoriteItems { get; set; } = new HashSet<UserFavoriteItem>();
+
     }
 
 }

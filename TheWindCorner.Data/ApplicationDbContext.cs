@@ -35,6 +35,7 @@
         public virtual DbSet<WantedItemComment> WantedItemComments { get; set; } = null!;
         public virtual DbSet<SpotComment> SpotComments { get; set; } = null!;
         public virtual DbSet<EventComment> EventComments { get; set; } = null!;
+        public virtual DbSet<UserFavoriteItem> UserFavoriteItems { get; set; } = null!;
 
 
         protected override void OnModelCreating(ModelBuilder builder)

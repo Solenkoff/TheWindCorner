@@ -89,5 +89,8 @@
         [Comment("All the comments made on the item")]
         public virtual ICollection<ItemComment> Comments { get; set; } = new HashSet<ItemComment>();
 
+        [Comment("All users that favore this item")]
+        public virtual ICollection<UserFavoriteItem> FavoritedByUsers { get; set; } = new HashSet<UserFavoriteItem>();
+
     }
 }
