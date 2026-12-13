@@ -709,8 +709,13 @@
 
         }
 
+
+
         [HttpPost]
-        public async Task<IActionResult> RemoveFromFavorites([FromRoute] Guid id)
+        public async Task<IActionResult> RemoveFromFavorites(
+            [FromRoute] Guid id,
+            [FromForm] bool fromFavorites = false,
+            [FromForm] int page = DefaultPage)
         {
             Guid? userId = this.GetUserId();
 
@@ -736,8 +741,50 @@
                     break;
             }
 
+            if (fromFavorites)
+            {
+                return RedirectToAction(nameof(Favorites), new { page });
+            }
+
             return RedirectToAction(nameof(Details), new { id });
 
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Favorites(int page = DefaultPage)
+        {
+            Guid? userId = this.GetUserId();
+
+            if (!userId.HasValue)
+            {
+                return Challenge();
+            }
+
+            var items = await this.itemService.GetFavoriteItemsAsync(userId.Value, page);
+
+            var viewModel = new ItemCatalogViewModel
+            {
+                Items = items.Items.Select(i => new ItemCardViewModel
+                {
+                    Id = i.Id,
+                    Title = i.Title,
+                    Price = i.Price.ToString("F0"),
+                    ImagePath = string.IsNullOrWhiteSpace(i.ImagePath)
+                        ? "/images/no-image-provided.png"
+                        : i.ImagePath,
+                    DateAdded = i.DateAdded.ToString("dd.MM.yyyy"),
+                    IsSold = i.IsSold
+                }).ToList(),
+
+                Pagination = new PaginationViewModel
+                {
+                    CurrentPage = items.CurrentPage,
+                    PageSize = items.PageSize,
+                    TotalItems = items.TotalItems
+                }
+            };
+
+            return View(viewModel);
         }
 
 

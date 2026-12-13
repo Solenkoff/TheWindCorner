@@ -24,7 +24,15 @@
             </div>
             <hr class="dropdown-divider" />
             <a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Index"><i class="bi bi-person me-2"></i>Profile</a>
-            <button class="dropdown-item" disabled><i class="bi bi-heart me-2"></i>Favorites</button>
+            <a asp-area=""
+               asp-controller="Item"
+               asp-action="Favorites"
+               class="dropdown-item">
+
+                <i class="bi bi-heart me-1"></i>
+                My favorites
+
+            </a>
             <button class="dropdown-item" disabled><i class="bi bi-card-list me-2"></i>Listings</button>
             <hr class="dropdown-divider" />
             <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">

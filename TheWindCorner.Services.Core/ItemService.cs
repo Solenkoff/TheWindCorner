@@ -20,7 +20,6 @@
     using TheWindCorner.Services.Common.Utilities;
 
     using static TheWindCorner.Common.PaginationConstants;
-
     using static TheWindCorner.Common.InputValidationConstants.Image;
 
     public class ItemService : IItemService
@@ -832,6 +831,56 @@
             {
                 return ItemServiceStatus.PersistenceFailed;
             }
+
+        }
+
+        public async Task<PagedResult<GetAllItemsResponseModel>> GetFavoriteItemsAsync(
+            Guid userId, 
+            int page = DefaultPage)
+        {
+            IQueryable<UserFavoriteItem> favorites = this.favoriteItemRepository
+                    .AllAsNoTracking()
+                    .Where(ufi => ufi.UserId == userId
+                              && !ufi.User.IsDeleted
+                              && !ufi.Item.IsDeleted);
+
+            int totalItems = await favorites.CountAsync();
+
+            int totalPages = (int)Math.Ceiling((double)totalItems / DefaultPageSize);
+
+            page = Math.Clamp(page, DefaultPage, Math.Max(DefaultPage, totalPages));
+
+            IQueryable<Image> images = this.imageRepository
+                .AllAsNoTracking()
+                .Where(img => img.EntityType == ImageEntityType.Item
+                           && img.DisplayOrder == 0);
+
+            List<GetAllItemsResponseModel> result = await favorites
+                .OrderByDescending(ufi => ufi.DateAdded)
+                .ThenBy(ufi => ufi.ItemId)
+                .Skip((page - 1) * DefaultPageSize)
+                .Take(DefaultPageSize)
+                .Select(ufi => new GetAllItemsResponseModel
+                {
+                    Id = ufi.ItemId,
+                    Title = ufi.Item.Title,
+                    Price = ufi.Item.Price,
+                    DateAdded = ufi.Item.DateAdded,
+                    IsSold = ufi.Item.IsSold,
+                    ImagePath = images
+                        .Where(img => img.EntityId == ufi.ItemId)
+                        .Select(img => img.Path)
+                        .FirstOrDefault()
+                })
+                .ToListAsync();
+
+            return new PagedResult<GetAllItemsResponseModel>
+            {
+                Items = result,
+                CurrentPage = page,
+                PageSize = DefaultPageSize,
+                TotalItems = totalItems
+            };
 
         }
 

@@ -1,0 +1,109 @@
+﻿@using TheWindCorner.Web.ViewModels.Item
+@model ItemCatalogViewModel
+
+@{
+    ViewData["Title"] = "My favorites";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/catalog.css"
+          asp-append-version="true" />
+}
+
+<section class="catalog-section">
+
+    <div class="container">
+
+        <div class="section-title text-center mb-5">
+
+            <h2>My favorites</h2>
+
+            <p>Your saved equipment listings.</p>
+
+        </div>
+
+        @if (TempData["FavoriteErrorMessage"] is string error)
+        {
+            <div class="alert alert-danger" role="alert">
+                @error
+            </div>
+        }
+
+        @if (Model.Items.Any())
+        {
+            <div class="row row-cols-1 row-cols-sm-2
+                            row-cols-lg-3 row-cols-xl-4 g-4">
+
+                @foreach (var item in Model.Items)
+                {
+                    <div class="col d-flex flex-column">
+
+                        <div class="flex-grow-1">
+                            <partial name="_ItemCard"
+                                     model="item" />
+                        </div>
+
+                        <form asp-area=""
+                              asp-controller="Item"
+                              asp-action="RemoveFromFavorites"
+                              asp-route-id="@item.Id"
+                              method="post"
+                              class="mt-2">
+
+                            <input type="hidden"
+                                   name="fromFavorites"
+                                   value="true" />
+
+                            <input type="hidden"
+                                   name="page"
+                                   value="@Model.Pagination.CurrentPage" />
+
+                            <button type="submit"
+                                    class="btn btn-outline-danger w-100">
+
+                                <i class="bi bi-heart-fill me-1"></i>
+                                Remove from favorites
+
+                            </button>
+
+                        </form>
+
+                    </div>
+                }
+
+            </div>
+
+            <partial name="_Pagination"
+                     model="Model.Pagination" />
+        }
+        else
+        {
+            <div class="catalog-empty text-center py-5">
+
+                <i class="bi bi-heart fs-1"></i>
+
+                <h3 class="mt-3">
+                    No favorites yet
+                </h3>
+
+                <p>
+                    Save equipment listings you are interested in
+                    and find them here later.
+                </p>
+
+                <a asp-area=""
+                   asp-controller="Item"
+                   asp-action="Index"
+                   class="btn btn-primary mt-3">
+
+                    Browse equipment
+
+                </a>
+
+            </div>
+        }
+
+    </div>
+
+</section>

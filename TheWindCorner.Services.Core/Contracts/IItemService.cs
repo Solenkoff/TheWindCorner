@@ -35,5 +35,7 @@
 
         Task<ItemServiceStatus> RemoveFromFavoritesAsync(Guid itemId, Guid userId);
 
+        Task<PagedResult<GetAllItemsResponseModel>> GetFavoriteItemsAsync(Guid userId, int page = DefaultPage);
+
     }
 }
