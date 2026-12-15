@@ -58,6 +58,13 @@ namespace TheWindCorner.Web.Controllers
             return View(viewModel);
         }
 
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult About()
+        {
+            return View();
+        }
+
     }
 
 }

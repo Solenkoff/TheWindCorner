@@ -2,15 +2,15 @@
 .twc-hero { align-items: stretch; padding-bottom: 32px; }
 .twc-hero::after { display: none; }
 .twc-hero-content { display: flex; flex-direction: column; }
-.twc-hero-intro { flex: 1; display: flex; align-items: center; padding: 2rem 0; }
+/*.twc-hero-intro { flex: 1; display: flex; align-items: center; padding: 2rem 0; }*/
 .category-accordion { display: flex; gap: 5px; height: clamp(180px, 30vh, 360px); overflow: hidden; padding-inline: 32px; }
 .category-panel { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; transform: skewX(12deg); isolation: isolate; transition: flex .45s ease; background: #254160; }
 .category-panel::before { content: ''; position: absolute; inset: 0 -45px; transform: skewX(-12deg); background: var(--category-image) center / cover no-repeat; z-index: -2; }
 .category-panel::after { content: ''; position: absolute; inset: 0; background: #071d2c; opacity: 0; transition: opacity .3s ease; z-index: -1; }
-.category-windsurf { --category-image: url('../assets/img/hero-bg.jpg'); }
-.category-kite { --category-image: url('../assets/img/why-us-bg.jpg'); }
-.category-wing { --category-image: url('../assets/img/cta-bg.jpg'); }
-.category-other { --category-image: url('../assets/img/blog/blog-1.jpg'); }
+.category-windsurf { --category-image: url('../images/categories/windsurf.webp'); }
+.category-kite { --category-image: url('../images/categories/kitesurf.webp'); }
+.category-wing { --category-image: url('../images/categories/windsurf.webp'); }
+.category-other { --category-image: url('../images/categories/other.webp'); }
 .category-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; transform: skewX(-12deg); color: white; text-align: center; opacity: 0; transition: opacity .3s ease; }
 .category-label strong { font-family: var(--heading-font); font-size: clamp(1rem, 2vw, 1.8rem); }
 .category-panel:focus-visible { outline: 3px solid white; outline-offset: -4px; }
@@ -45,4 +45,34 @@
 #call-to-action > img {
     object-fit: fill;
     object-position: center;
+}
+
+.twc-hero-intro {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    text-align: left;
+    gap: 12px;
+    padding: 1.5rem 0;
+    max-width: 580px;
+}
+
+.twc-hero-intro h1 {
+    font-size: clamp(32px, 3.5vw, 52px);
+    line-height: 1.15;
+    margin: 0 0 8px;
+}
+
+.twc-hero-intro h3 {
+    font-size: clamp(20px, 2vw, 28px);
+    line-height: 1.3;
+    margin: 0;
+}
+
+.twc-hero-intro p {
+    font-size: clamp(15px, 1.2vw, 18px);
+    line-height: 1.5;
+    margin: 0;
 }

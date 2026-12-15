@@ -52,7 +52,6 @@
           </ul>
         </li>
         <li><a asp-area="" asp-controller="WantedItem" asp-action="Index">Wanted</a></li>
-        <li><a asp-area="" asp-controller="Spot" asp-action="Index">Spots</a></li>
         <li><a asp-area="" asp-controller="Event" asp-action="Index">Events</a></li>
         <li><a asp-area="" asp-controller="BlogPost" asp-action="Index">Blog</a></li>
         @if (User.IsInRole(AdminRoleName) || User.IsInRole(ModeratorRoleName))
@@ -91,10 +90,25 @@
             <h4>Useful Links</h4>
             <ul>
               <li><a asp-area="" asp-controller="Home" asp-action="Index">Home</a></li>
-              <li><a asp-area="" asp-controller="Home" asp-action="About">About us</a></li>
-              <li><a asp-area="" asp-controller="Home" asp-action="Contact">Contact</a></li>
-              <li><span>Terms of service</span></li>
-              <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy policy</a></li>
+              <li>
+                  <a asp-area=""
+                     asp-controller="Home"
+                     asp-action="About">About</a>
+              </li>
+
+              <li>
+                  <a asp-area=""
+                     asp-controller="Home"
+                     asp-action="About"
+                     asp-fragment="privacy-policy">Privacy Policy</a>
+              </li>
+
+              <li>
+                  <a asp-area=""
+                     asp-controller="Home"
+                     asp-action="About"
+                     asp-fragment="terms-of-service">Terms of Service</a>
+              </li>
             </ul>
           </div>
 
@@ -103,14 +117,13 @@
             <ul>
               <li><a asp-area="" asp-controller="Item" asp-action="Index">For Sale</a></li>
               <li><a asp-area="" asp-controller="WantedItem" asp-action="Index">Wanted</a></li>
-              <li><a asp-area="" asp-controller="Spot" asp-action="Index">Spots</a></li>
               <li>
                   <a class="nav-link" 
                      asp-area=""
                      asp-controller="Event"
                      asp-action="Index">
                      Events
-                  </a>>
+                  </a>
               </li>
               <li><a asp-area="" asp-controller="Blog" asp-action="Index">Blog</a></li>
             </ul>
