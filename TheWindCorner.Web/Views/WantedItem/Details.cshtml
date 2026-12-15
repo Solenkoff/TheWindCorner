@@ -36,6 +36,11 @@
             </ol>
         </nav>
 
+        @if (TempData["ContactSuccessMessage"] is string contactMessage)
+        {
+            <div class="alert alert-success" role="status">@contactMessage</div>
+        }
+
         <div class="row g-5">
 
             <div class="col-lg-6">
@@ -106,19 +111,14 @@
 
                             @if (!Model.IsOwner && !Model.IsFulfilled)
                             {
-                                <div class="d-flex gap-3">
-                                    <button type="button"
-                                            class="btn item-btn-primary flex-fill"
-                                            disabled>
-                                        Contact author
-                                    </button>
-
-                                    <button type="button"
-                                            class="btn item-btn-outline flex-fill"
-                                            disabled>
-                                        Add to favorites
-                                    </button>
-                                </div>
+                                <a asp-area=""
+                                   asp-controller="WantedItem"
+                                   asp-action="ContactAuthor"
+                                   asp-route-id="@Model.Id"
+                                   class="btn item-btn-primary w-100">
+                                    <i class="bi bi-envelope"></i>
+                                    Contact author
+                                </a>
                             }
 
                             @if (canDelete)

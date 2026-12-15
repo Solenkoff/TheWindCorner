@@ -94,6 +94,65 @@
         }
 
         [HttpGet]
+        public Task<IActionResult> ContactAuthor(Guid id)
+        {
+            return this.HandleContactAuthorAsync(id, null);
+        }
+
+        [HttpPost]
+        public Task<IActionResult> ContactAuthor(
+            [FromRoute] Guid id, ContactAuthorInputModel inputModel)
+        {
+            if (id == Guid.Empty || inputModel.WantedItemId != id)
+            {
+                return Task.FromResult<IActionResult>(BadRequest());
+            }
+
+            return this.HandleContactAuthorAsync(id, inputModel);
+        }
+
+        private async Task<IActionResult> HandleContactAuthorAsync(
+            Guid id, ContactAuthorInputModel? inputModel)
+        {
+            Guid? userId = this.GetUserId();
+            if (!userId.HasValue)
+            {
+                return Challenge();
+            }
+
+            var wantedItem = await this.wantedItemService.GetWantedItemDetailsAsync(id);
+            if (wantedItem == null)
+            {
+                return NotFound();
+            }
+
+            if (wantedItem.CreatedById == userId.Value)
+            {
+                return Forbid();
+            }
+
+            if (wantedItem.IsFulfilled)
+            {
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            if (inputModel != null && ModelState.IsValid)
+            {
+                TempData["ContactSuccessMessage"] =
+                    "Message submitted successfully. This was a simulated message. No actual email was sent.";
+
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            inputModel ??= new ContactAuthorInputModel { Message = string.Empty };
+            inputModel.WantedItemId = wantedItem.Id;
+            inputModel.AuthorUserName = wantedItem.AuthorUserName;
+            inputModel.Subject = $"Enquiry about: {wantedItem.Title}";
+
+            return View("ContactAuthor", inputModel);
+        }
+
+        [HttpGet]
         public IActionResult Create()
         {
             WantedItemFormInputModel model = new WantedItemFormInputModel();

@@ -1,0 +1,131 @@
+﻿@using TheWindCorner.Web.ViewModels.WantedItem
+@model ContactAuthorInputModel
+
+@{
+    ViewData["Title"] = "Contact author";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/item-form.css"
+          asp-append-version="true" />
+}
+
+<section class="item-form-section">
+
+    <div class="container">
+
+        <div class="item-form-wrapper">
+
+            <h1 class="mb-3">Contact author</h1>
+
+            <p class="text-muted mb-4">
+                Send an enquiry about this wanted listing.
+            </p>
+
+            <form asp-area=""
+                  asp-controller="WantedItem"
+                  asp-action="ContactAuthor"
+                  asp-route-id="@Model.WantedItemId"
+                  method="post">
+
+                <input asp-for="WantedItemId" type="hidden" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+
+                    <label class="form-label"
+                           for="author-username">
+                        To
+                    </label>
+
+                    <input id="author-username"
+                           type="text"
+                           value="@Model.AuthorUserName"
+                           class="form-control"
+                           readonly />
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="form-label"
+                           for="message-subject">
+                        Subject
+                    </label>
+
+                    <input id="message-subject"
+                           type="text"
+                           value="@Model.Subject"
+                           class="form-control"
+                           readonly />
+
+                </div>
+
+                <div class="mb-4">
+
+                    <label asp-for="Message"
+                           class="form-label required-field">
+                    </label>
+
+                    <textarea asp-for="Message"
+                              class="form-control"
+                              rows="7"
+                              maxlength="2000"
+                              placeholder="Write your message here...">
+                    </textarea>
+
+                    <span asp-validation-for="Message"
+                          class="text-danger"></span>
+
+                    <div class="form-text">
+                        Between 10 and 2000 characters.
+                    </div>
+
+                </div>
+
+                <div class="alert alert-info">
+
+                    <i class="bi bi-info-circle me-2"></i>
+
+                    This is a demonstration feature.
+                    No actual message or email will be delivered.
+
+                </div>
+
+                <div class="d-flex justify-content-end
+                            flex-wrap gap-3 mt-4">
+
+                    <a asp-area=""
+                       asp-controller="WantedItem"
+                       asp-action="Details"
+                       asp-route-id="@Model.WantedItemId"
+                       class="btn btn-outline-secondary">
+
+                        Cancel
+
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        <i class="bi bi-send me-1"></i>
+                        Send message
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
