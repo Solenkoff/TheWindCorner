@@ -1,0 +1,44 @@
+﻿@model int
+
+@{
+    ViewData["Title"] = Model switch
+    {
+        400 => "Bad Request",
+        403 => "Access Denied",
+        404 => "Page Not Found",
+        500 => "Internal Server Error",
+        _ => "Something Went Wrong"
+    };
+
+    string message = Model switch
+    {
+        400 => "The request could not be processed.",
+        403 => "You do not have permission to access this page.",
+        404 => "The page you are looking for may have been moved or removed.",
+        500 => "Something went wrong on our side. Please try again later.",
+        _ => "An unexpected error occurred. Please try again."
+    };
+}
+
+<section class="section">
+    <div class="container text-center py-5">
+
+        <div class="display-1 fw-bold mb-3"
+             style="color: var(--accent-color); font-size: 120px;">
+            @Model
+        </div>
+
+        <h1 class="mb-3">@ViewData["Title"]</h1>
+
+        <p class="lead mb-4">@message</p>
+
+        <a asp-area=""
+           asp-controller="Home"
+           asp-action="Index"
+           class="btn btn-primary px-4 py-2">
+            <i class="bi bi-house me-2"></i>
+            Back to Home
+        </a>
+
+    </div>
+</section>
