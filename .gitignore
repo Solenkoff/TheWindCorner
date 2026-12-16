@@ -419,3 +419,6 @@ FodyWeavers.xsd
 
 # User-uploaded images
 /TheWindCorner.Web/wwwroot/images/uploads/
+
+# Generated code coverage reports
+/CoverageReport/
