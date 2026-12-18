@@ -41,6 +41,16 @@ namespace TheWindCorner.Web
 
             WebApplication app = builder.Build();
 
+            if (app.Configuration.GetValue<bool>("ApplyMigrationsOnStartup"))
+            {
+                using IServiceScope scope = app.Services.CreateScope();
+
+                ApplicationDbContext dbContext = scope.ServiceProvider
+                    .GetRequiredService<ApplicationDbContext>();
+
+                await dbContext.Database.MigrateAsync();
+            }
+
             await app.SeedIdentityAsync();
 
             await app.SeedDemoDataAsync();

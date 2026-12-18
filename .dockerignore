@@ -1,0 +1,7 @@
+.git
+.vs
+**/bin
+**/obj
+**/TestResults
+CoverageReport
+**/wwwroot/images/uploads
