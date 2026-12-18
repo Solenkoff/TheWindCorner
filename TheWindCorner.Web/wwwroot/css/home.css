@@ -1,15 +1,21 @@
 /* Home-specific overrides. Positive skewX makes the top lean left. */
 .twc-hero { align-items: stretch; padding-bottom: 32px; }
+    .twc-hero::before {
+        background: rgba(22, 14, 32, 0.57);
+    }
+
+/*    .twc-hero::before {
+        background: linear-gradient( to right, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.35) 50%, rgba(0, 0, 0, 0.4) 100% );
+    }*/
 .twc-hero::after { display: none; }
 .twc-hero-content { display: flex; flex-direction: column; }
-/*.twc-hero-intro { flex: 1; display: flex; align-items: center; padding: 2rem 0; }*/
 .category-accordion { display: flex; gap: 5px; height: clamp(180px, 30vh, 360px); overflow: hidden; padding-inline: 32px; }
 .category-panel { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; transform: skewX(12deg); isolation: isolate; transition: flex .45s ease; background: #254160; }
 .category-panel::before { content: ''; position: absolute; inset: 0 -45px; transform: skewX(-12deg); background: var(--category-image) center / cover no-repeat; z-index: -2; }
 .category-panel::after { content: ''; position: absolute; inset: 0; background: #071d2c; opacity: 0; transition: opacity .3s ease; z-index: -1; }
 .category-windsurf { --category-image: url('../images/categories/windsurf.webp'); }
 .category-kite { --category-image: url('../images/categories/kitesurf.webp'); }
-.category-wing { --category-image: url('../images/categories/windsurf.webp'); }
+.category-wing { --category-image: url('../images/categories/wingfoil.webp'); }
 .category-other { --category-image: url('../images/categories/other.webp'); }
 .category-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; transform: skewX(-12deg); color: white; text-align: center; opacity: 0; transition: opacity .3s ease; }
 .category-label strong { font-family: var(--heading-font); font-size: clamp(1rem, 2vw, 1.8rem); }
@@ -36,7 +42,7 @@
 
 /* Home  section  call-to-action  */
 #call-to-action {
-    min-height: 400px;
+    min-height: 450px;
     padding: 48px 0;
     display: flex;
     align-items: center;

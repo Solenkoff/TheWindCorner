@@ -5,15 +5,14 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: center;
     padding: 100px 24px 32px;
-    background: linear-gradient(rgba(15, 30, 45, .42), rgba(15, 30, 45, .42)),
-        url('../new-img/16.jpg') center / cover no-repeat;
+    background: linear-gradient(rgba(26, 13, 32, 0.46)), url('../images/background/sign-in-bg.jpg') center / cover no-repeat;
 }
 .auth-card {
     grid-column: 2 / 4;
     justify-self: center;
     width: min(100%, 440px);
     padding: clamp(24px, 3vw, 36px);
-    background: #fff;
+    background: #fff; 
     border-radius: 12px;
     box-shadow: 0 12px 40px rgba(0, 0, 0, .22);
     color: #2b180d;

@@ -4,6 +4,26 @@ TheWindCorner is my ASP.NET Core MVC project for people who enjoy windsurfing, k
 
 The application is a classifieds platform, not an online shop. There are no online payments or transactions between users through the website.
 
+## Live Demo
+
+TheWindCorner is deployed on Railway and is available at:
+
+[Visit TheWindCorner](https://thewindcorner-production.up.railway.app/)
+
+### Demo accounts
+
+The following temporary accounts are provided for project evaluation on the live deployment. Sign in using the **email address and password**, not the username.
+
+| Role | Username | Email | Password |
+| --- | --- | --- | --- |
+| User | `gana` | `gana@gmail.com` | `123qwe*U` |
+| Moderator | `pesho` | `pesho@gmail.com` | `123qwe` |
+| Administrator (Admin) | `admin` | `admin@thewindcorner.com` | `*4StrongWind*` |
+
+The User account demonstrates regular listing management and favorites. The Moderator account also provides access to listing moderation and event and blog management. The Administrator account additionally provides access to user role management.
+
+Please use these accounts responsibly and preserve the sample content for other evaluators. These credentials are intended for the live demo only and will be changed after the evaluation period.
+
 ## What you can do
 
 - **For Sale:** browse equipment, filter listings by sport, create and edit your own listings, delete them or mark them as sold.
@@ -78,7 +98,7 @@ dotnet user-secrets set "Administrator:Email" "admin@example.com" --project TheW
 dotnet user-secrets set "Administrator:Password" "YOUR_STRONG_PASSWORD" --project TheWindCorner.Web
 ```
 
-Use a real password of at least eight characters with uppercase and lowercase letters, digits and a special character, satisfying the configured Identity password rules. Do not commit credentials to the repository.
+Use a real password of at least eight characters with uppercase and lowercase letters, digits and a special character, satisfying the configured Identity password rules. Do not commit database credentials or private account passwords to the repository.
 
 ### Database and demo data
 
@@ -148,7 +168,7 @@ Start-Process ./CoverageReport/Services/index.html
 
 ## Current limitations and future plans
 
-This version focuses on the main classifieds functionality. Uploaded images are currently stored locally, and contact forms simulate message delivery. I would like to add a surf spot directory, comments, real message delivery and further improvements to the image handling in the future. Azure hosting, cloud image storage and automated deployment are also planned.
+This version focuses on the main classifieds functionality. Uploaded images are currently stored locally, and contact forms simulate message delivery. I would like to add a surf spot directory, comments, real message delivery and further improvements to the image handling in the future. The application is currently hosted on Railway. Persistent storage for uploaded images and further improvements to the deployment workflow are planned.
 
 ## About the project
 
