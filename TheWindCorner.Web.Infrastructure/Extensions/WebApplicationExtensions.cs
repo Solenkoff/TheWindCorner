@@ -15,8 +15,7 @@
         public static async Task SeedDemoDataAsync(
             this WebApplication app)
         {
-            if (!app.Environment.IsDevelopment() ||
-                !app.Configuration.GetValue<bool>("Seeding:EnableDemoData"))
+            if (!app.Configuration.GetValue<bool>("Seeding:EnableDemoData"))
             {
                 return;
             }
