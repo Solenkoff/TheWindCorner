@@ -1,42 +1,188 @@
-/* Home-specific overrides. Positive skewX makes the top lean left. */
-.twc-hero { align-items: stretch; padding-bottom: 32px; }
-    .twc-hero::before {
-        background: rgba(22, 14, 32, 0.57);
-    }
+.twc-hero {
+    align-items: stretch;
+    padding-bottom: 52px;
+}
+
+.twc-hero::before {
+    background: rgba(22, 14, 32, 0.57);
+}
 
 /*    .twc-hero::before {
-        background: linear-gradient( to right, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.35) 50%, rgba(0, 0, 0, 0.4) 100% );
-    }*/
-.twc-hero::after { display: none; }
-.twc-hero-content { display: flex; flex-direction: column; }
-.category-accordion { display: flex; gap: 5px; height: clamp(180px, 30vh, 360px); overflow: hidden; padding-inline: 32px; }
-.category-panel { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; transform: skewX(12deg); isolation: isolate; transition: flex .45s ease; background: #254160; }
-.category-panel::before { content: ''; position: absolute; inset: 0 -45px; transform: skewX(-12deg); background: var(--category-image) center / cover no-repeat; z-index: -2; }
-.category-panel::after { content: ''; position: absolute; inset: 0; background: #071d2c; opacity: 0; transition: opacity .3s ease; z-index: -1; }
-.category-windsurf { --category-image: url('../images/categories/windsurf.webp'); }
-.category-kite { --category-image: url('../images/categories/kitesurf.webp'); }
-.category-wing { --category-image: url('../images/categories/wingfoil.webp'); }
-.category-other { --category-image: url('../images/categories/other.webp'); }
-.category-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; transform: skewX(-12deg); color: white; text-align: center; opacity: 0; transition: opacity .3s ease; }
-.category-label strong { font-family: var(--heading-font); font-size: clamp(1rem, 2vw, 1.8rem); }
-.category-panel:focus-visible { outline: 3px solid white; outline-offset: -4px; }
-.category-panel:focus-visible { flex: 2.7; }
-.category-panel:focus-visible::after { opacity: .48; }
-.category-panel:focus-visible .category-label { opacity: 1; }
+    background: linear-gradient( to right, rgba(0, 0, 0, 0.45), rgba(0, 0, 0,0.35) 50%, rgba(0, 0, 0, 0.4) 100% );
+}*/
+.twc-hero::after {
+    display: none;
+}
+
+.font-grey {
+    color: var(--nav-color);
+}
+
+.font-viaoda {
+    font-family: "IBM Plex Serif", serif;
+    font-weight: 700;
+    font-style: italic;
+}
+
+.ibm-plex-serif-medium {
+    font-family: "IBM Plex Serif", serif;
+    font-weight: 500;
+    font-style: normal;
+}
+
+.wind {
+    color: #FF850A;
+}
+
+.twc-hero-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.category-accordion {
+    display: flex;
+    gap: 5px;
+    height: clamp(260px, 36vh, 380px);
+    overflow: hidden;
+    padding-inline: 32px;
+}
+
+.category-panel {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    transform: skewX(12deg);
+    isolation: isolate;
+    transition: flex .45s ease;
+    background: #254160;
+    border-radius: 6px;
+}
+
+.category-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0 -45px;
+    transform: skewX(-12deg);
+    background: var(--category-image) center / cover no-repeat;
+    z-index: -2;
+}
+
+.category-panel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(23, 20, 33, 1);
+    opacity: 0;
+    transition: opacity .3s ease;
+    z-index: -1;
+}
+
+.category-windsurf {
+    --category-image: url('../images/categories/windsurf.jpg');
+}
+
+.category-kite {
+    --category-image: url('../images/categories/kitesurf.jpg');
+}
+
+.category-wing {
+    --category-image: url('../images/categories/wingfoil.jpg');
+}
+
+.category-other {
+    --category-image: url('../images/categories/other.jpg');
+}
+
+.category-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    transform: skewX(-12deg);
+    color: white;
+    text-align: center;
+    opacity: 0;
+    transition: opacity .3s ease;
+}
+
+.category-label strong {
+    font-family: var(--heading-font);
+    font-size: clamp(1rem, 2vw, 2rem);
+}
+
+.category-panel:focus-visible {
+    outline: 3px solid white;
+    outline-offset: -4px;
+}
+
+.category-panel:focus-visible {
+    flex: 2.7;
+}
+
+.category-panel:focus-visible::after {
+    opacity: .48;
+}
+
+.category-panel:focus-visible .category-label {
+    opacity: 1;
+}
+
+
+
 @media (hover: hover) and (pointer: fine) {
-  .category-panel:hover { flex: 2.7; }
-  .category-panel:hover::after { opacity: .48; }
-  .category-panel:hover .category-label { opacity: 1; }
+
+    .category-panel:hover {
+        flex: 2.7;
+    }
+
+    .category-panel:hover::after {
+        opacity: .48;
+    }
+
+    .category-panel:hover .category-label {
+        opacity: 1;
+    }
+
 }
+
+
 @media (max-width: 767px), (hover: none) {
-  .category-accordion { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; padding: 0; }
-  .category-panel { min-height: 130px; transform: none; }
-  .category-panel::before { inset: 0; transform: none; }
-  .category-panel::after { opacity: .48; }
-  .category-label { transform: none; opacity: 1; }
+
+    .category-accordion {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        height: auto;
+        padding: 0;
+    }
+
+    .category-panel {
+        min-height: 130px;
+        transform: none;
+    }
+
+    .category-panel::before {
+        inset: 0;
+        transform: none;
+    }
+
+    .category-panel::after {
+        opacity: .48;
+    }
+
+    .category-label {
+        transform: none;
+        opacity: 1;
+    }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  .category-panel, .category-panel::after, .category-label { transition: none; }
+    .category-panel, .category-panel::after, .category-label {
+        transition: none;
+    }
 }
 
 

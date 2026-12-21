@@ -181,35 +181,43 @@
 }
 
 
+
 @media (max-width: 767px) {
-    .item-form-section {
-        padding: 20px 0 40px;
-    }
 
-    .item-form-wrapper {
-        padding: 20px;
-    }
+     .item-form-section {
+         padding: 20px 0 40px;
+     }
+     
+     .item-form-wrapper {
+         padding: 20px;
+     }
 
-        .item-form-wrapper h1 {
-            font-size: 1.5rem;
-        }
+     .item-form-wrapper h1 {
+         font-size: 1.5rem;
+     }
 }
 
 @media (max-width: 480px) {
+
     .item-form-wrapper {
         padding: 16px;
     }
+
 }
 
 
 @media (max-width: 767px) {
+
     .item-image-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+
 }
 
 @media (max-width: 480px) {
+
     .item-image-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-}
+
+} 
